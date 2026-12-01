@@ -51,8 +51,5 @@ await p.evaluate(() => window.scrollTo(0, 0));
 await shot(p, '06-activation');
 await p.close();
 
-p = await page('dark');
-await p.goto(`${BASE}/lift/`); await p.getByText('Arms side by side').waitFor({ timeout: 20000 });
-await p.waitForTimeout(800); await p.screenshot({ path: 'docs/images/07-dark.png' });
 await b.close();
 console.log('screenshots written');

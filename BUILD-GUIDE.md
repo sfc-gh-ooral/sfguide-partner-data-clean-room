@@ -34,7 +34,7 @@ flowchart LR
   PV2 -- share PDCR_PARTNER_TO_BANK --> Room
   subgraph Room["ROOM schema"]
     T[Fixed templates in the app] --> AI[AI_COMPLETE on aggregates]
-    RQ[REQUEST / DECIDE_SEGMENT] --> EX[EXPORT_SEGMENT]
+    RQ[BANK_* / PARTNER_* request and decide] --> EX[EXPORT_SEGMENT]
     EX --> AL[ROOM.AUDIT_LOG]
   end
   EX --> AA[PARTNER.ACTIVATION_AUDIENCE<br/>partner only]
@@ -46,12 +46,12 @@ flowchart LR
 | Aggregation policies | `BANK.MIN_GROUP_50` and `PARTNER.MIN_GROUP_50` on the three shared views: the other party must aggregate, and groups under 50 merge into a remainder row |
 | Projection policies | `BANK.JOIN_ONLY_KEY` and `PARTNER.JOIN_ONLY_KEY` on `match_key`: usable in a join, refused in a SELECT list |
 | Secure views | What each party offers; withheld columns (ids, dates, transactions) never appear in them |
-| Secure Data Sharing (provider side) | `PDCR_BANK_TO_PARTNER` and `PDCR_PARTNER_TO_BANK` carry the views and their policies |
+| Secure Data Sharing | `PDCR_BANK_TO_PARTNER` and `PDCR_PARTNER_TO_BANK` carry the views and their policies; `ROOM.POLICY_INVENTORY()` reads their grants with `SHOW GRANTS TO SHARE`, and the Setup screen shows each view's share from that |
 | `INFORMATION_SCHEMA.POLICY_REFERENCES` | `ROOM.POLICY_INVENTORY()` lists the policies live on the Setup screen |
-| Stored procedures | Caller's rights for requests and decisions (they record the calling role); owner's rights for export (only the room resolves overlap to partner ids) |
+| Stored procedures | All owner's rights. Requests and decisions use per-party procedures (`ROOM.BANK_*`, `ROOM.PARTNER_*`), each granted only to that party's role; export counts the approving parties and is the only path to partner ids. No party role has DML on the room tables |
 | Cortex `AI_COMPLETE` | The lift explanation, from a fact pack of aggregates that already passed the policies |
 
-**How governance is enforced.** The policies, not the app, decide what each party sees. The app's analyses are fixed SQL templates (`lib/templates.ts`) that run as `PDCR_BANK_ROLE`; Snowflake applies the partner's aggregation and projection policies at compile time. The Overlap screen runs three queries the policies should stop, and shows Snowflake's own response. Export checks two approvals and the audience size inside `ROOM.EXPORT_SEGMENT`, so neither party can export alone or below the minimum.
+**How governance is enforced.** The policies, not the app, decide what each party sees. The app's analyses are fixed SQL templates (`lib/templates.ts`) that run as `PDCR_BANK_ROLE`; Snowflake applies the partner's aggregation and projection policies at compile time. The Overlap screen runs three queries the policies should stop, and shows Snowflake's own response. Neither party role can write to `ROOM.SEGMENT_REQUESTS`, `ROOM.APPROVALS` or `ROOM.AUDIT_LOG`; only the room's procedures can. Export counts the distinct approving parties in `ROOM.APPROVALS` and checks the audience size inside `ROOM.EXPORT_SEGMENT`, so neither party can export alone or below the minimum.
 
 **Lift method.** For each group and arm, the template returns `COUNT`, `AVG` and `STDDEV` of partner sales during the campaign window, plus `AVG` before it. The app computes lift and a normal 95% interval from those aggregates (`lib/lift.ts`), so no customer-level data leaves the room. A group that loses either arm to the minimum size is reported as suppressed.
 

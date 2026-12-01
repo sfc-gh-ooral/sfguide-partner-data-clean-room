@@ -4,13 +4,15 @@
 import type { CleanRoomData } from './cleanroom-data';
 import { checkFigures, factPack, MODEL, prompt } from './explain';
 import { buildGroups, liftOf } from './lift';
-import { BANK_ROLE, execAs, PARTNER_ROLE, queryAs } from './snowflake';
+import { ADMIN_ROLE, BANK_ROLE, execAs, PARTNER_ROLE, queryAs } from './snowflake';
 import { liftOverallSql, liftSql, OVERLAP_SQL, OVERLAP_TOTAL_SQL, PROBES, REGIONS, SEGMENTS } from './templates';
 import type { Activation, AuditEvent, Campaign, Lift, LiftArmRow, LiftBy, OverlapCell, Party, PolicyRef, RegistryRow, SegmentRequest } from './types';
 
 type Row = Record<string, unknown>;
 const live = { source: 'live' as const };
 const roleOf = (p: Party) => (p === 'PARTNER' ? PARTNER_ROLE : BANK_ROLE);
+// Procedure prefix from a fixed allow-list: each party's procedures are granted only to its own role.
+const procOf = (p: Party) => (p === 'PARTNER' ? 'PARTNER' : 'BANK');
 const num = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
 const str = (v: unknown) => (v === null || v === undefined ? null : v instanceof Date ? v.toISOString().slice(0, 19).replace('T', ' ') : String(v));
 const lower = <T>(r: Row) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.toLowerCase(), v instanceof Date ? str(v) : v])) as T;
@@ -84,7 +86,10 @@ export const liveData: CleanRoomData = {
       return { ...live, kind, sql: p.sql, latencyMs: Date.now() - t, blocked: false, rows: out,
         message: merged ? 'Every group was below 50, so Snowflake merged them into one remainder group with no region.' : `${out.length} rows returned` };
     } catch (e) {
-      return { ...live, kind, sql: p.sql, latencyMs: Date.now() - t, blocked: true, rows: [], message: String(e instanceof Error ? e.message : e) };
+      // Only a policy rejection counts as "blocked"; anything else is a real error.
+      const msg = String(e instanceof Error ? e.message : e);
+      if (!/aggregation policy|projection policy/i.test(msg)) throw e;
+      return { ...live, kind, sql: p.sql, latencyMs: Date.now() - t, blocked: true, rows: [], message: msg };
     }
   },
 
@@ -118,12 +123,12 @@ export const liveData: CleanRoomData = {
   async requestSegment(party, name, segment, region, purpose) {
     if (!SEGMENTS.includes(segment) || (region !== null && !REGIONS.includes(region))) throw new Error('Unknown segment or region');
     const t = Date.now();
-    const r = await queryAs<Row>(roleOf(party), 'CALL ROOM.REQUEST_SEGMENT(?, ?, ?, ?)', [String(name).slice(0, 80), segment, region, String(purpose).slice(0, 160)]);
+    const r = await queryAs<Row>(roleOf(party), `CALL ROOM.${procOf(party)}_REQUEST_SEGMENT(?, ?, ?, ?)`, [String(name).slice(0, 80), segment, region, String(purpose).slice(0, 160)]);
     return { ...live, latencyMs: Date.now() - t, message: String(Object.values(r[0] ?? {})[0]) };
   },
   async decide(party, requestId, decision) {
     const t = Date.now();
-    const r = await queryAs<Row>(roleOf(party), 'CALL ROOM.DECIDE_SEGMENT(?, ?)', [requestId, decision]);
+    const r = await queryAs<Row>(roleOf(party), `CALL ROOM.${procOf(party)}_DECIDE_SEGMENT(?, ?)`, [requestId, decision]);
     return { ...live, latencyMs: Date.now() - t, message: String(Object.values(r[0] ?? {})[0]) };
   },
   async exportSegment(party, requestId) {
@@ -133,7 +138,7 @@ export const liveData: CleanRoomData = {
   },
   async reset() {
     const t = Date.now();
-    await execAs(BANK_ROLE, 'CALL ROOM.RESET_EXAMPLE()');
+    await execAs(ADMIN_ROLE, 'CALL ROOM.RESET_EXAMPLE()');
     return { ...live, latencyMs: Date.now() - t, message: 'Example reset to the seeded requests' };
   },
 };

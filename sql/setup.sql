@@ -322,56 +322,50 @@ CREATE OR REPLACE TABLE PARTNER.ACTIVATION_AUDIENCE (
 -- ---------------------------------------------------------------------------
 -- 8. Procedures
 -- ---------------------------------------------------------------------------
--- Which party is calling (caller's rights, so CURRENT_ROLE is the caller's).
-CREATE OR REPLACE FUNCTION ROOM.PARTY_OF(r VARCHAR)
-  RETURNS VARCHAR
-  AS $$ CASE r WHEN 'PDCR_BANK_ROLE' THEN 'BANK' WHEN 'PDCR_PARTNER_ROLE' THEN 'PARTNER' ELSE NULL END $$;
+-- Procedures from earlier versions of this script, so a re-run doesn't leave them callable.
+DROP PROCEDURE IF EXISTS ROOM.LOG_EVENT(VARCHAR, VARCHAR);
+DROP PROCEDURE IF EXISTS ROOM.REQUEST_SEGMENT(VARCHAR, VARCHAR, VARCHAR, VARCHAR);
+DROP PROCEDURE IF EXISTS ROOM.DECIDE_SEGMENT(VARCHAR, VARCHAR);
+DROP FUNCTION IF EXISTS ROOM.PARTY_OF(VARCHAR);
 
-CREATE OR REPLACE PROCEDURE ROOM.LOG_EVENT(action VARCHAR, detail VARCHAR)
-  RETURNS VARCHAR LANGUAGE SQL EXECUTE AS CALLER
-AS $$
-BEGIN
-  INSERT INTO ROOM.AUDIT_LOG (logged_at, party, action, detail)
-    SELECT ROOM.BIZ_NOW(), COALESCE(ROOM.PARTY_OF(CURRENT_ROLE()), 'ROOM'), :action, :detail;
-  RETURN 'logged';
-END;
-$$;
-
--- Segments are defined by fixed fields, never free SQL.
-CREATE OR REPLACE PROCEDURE ROOM.REQUEST_SEGMENT(segment_name VARCHAR, segment_filter VARCHAR, region_filter VARCHAR, purpose VARCHAR)
-  RETURNS VARCHAR LANGUAGE SQL EXECUTE AS CALLER
+-- Every write to the room goes through owner's-rights procedures; neither party
+-- role has INSERT, UPDATE or DELETE on the room tables. Inside an owner's-rights
+-- procedure CURRENT_ROLE() is the owner, so the calling party comes from which
+-- procedure it may call: BANK_* is granted only to PDCR_BANK_ROLE and PARTNER_*
+-- only to PDCR_PARTNER_ROLE. The *_AS procedures that do the work are granted to
+-- no party role. Segments are defined by fixed fields, never free SQL.
+CREATE OR REPLACE PROCEDURE ROOM.REQUEST_SEGMENT_AS(party VARCHAR, segment_name VARCHAR, segment_filter VARCHAR, region_filter VARCHAR, purpose VARCHAR)
+  RETURNS VARCHAR LANGUAGE SQL EXECUTE AS OWNER
 AS $$
 DECLARE
-  party VARCHAR DEFAULT (SELECT ROOM.PARTY_OF(CURRENT_ROLE()));
   rid VARCHAR;
 BEGIN
-  IF (party IS NULL) THEN RETURN 'Only a party role can request a segment'; END IF;
+  IF (party NOT IN ('BANK', 'PARTNER')) THEN RETURN 'Only a party can request a segment'; END IF;
   IF (segment_filter NOT IN ('Private client', 'Premier', 'Student', 'Small business', 'Everyday')) THEN RETURN 'Unknown segment'; END IF;
   IF (region_filter IS NOT NULL AND region_filter NOT IN ('Northeast', 'Southeast', 'Midwest', 'West')) THEN RETURN 'Unknown region'; END IF;
   rid := (SELECT 'R-' || (101 + COUNT(*))::VARCHAR FROM ROOM.SEGMENT_REQUESTS);
   INSERT INTO ROOM.SEGMENT_REQUESTS
     SELECT :rid, (SELECT COALESCE(MAX(position), 0) + 1 FROM ROOM.SEGMENT_REQUESTS), :segment_name, :segment_filter, :region_filter,
            :purpose, :party, ROOM.BIZ_NOW(), 'Awaiting approval', NULL;
-  INSERT INTO ROOM.APPROVALS SELECT :rid, :party, CURRENT_ROLE(), 'Approved', ROOM.BIZ_NOW();
+  INSERT INTO ROOM.APPROVALS SELECT :rid, :party, 'PDCR_' || :party || '_ROLE', 'Approved', ROOM.BIZ_NOW();
   INSERT INTO ROOM.AUDIT_LOG (logged_at, party, action, detail)
     SELECT ROOM.BIZ_NOW(), :party, 'Requested segment', :rid || ' ' || :segment_name || ' (requester approval recorded)';
   RETURN rid;
 END;
 $$;
 
-CREATE OR REPLACE PROCEDURE ROOM.DECIDE_SEGMENT(request_id VARCHAR, decision VARCHAR)
-  RETURNS VARCHAR LANGUAGE SQL EXECUTE AS CALLER
+CREATE OR REPLACE PROCEDURE ROOM.DECIDE_SEGMENT_AS(party VARCHAR, request_id VARCHAR, decision VARCHAR)
+  RETURNS VARCHAR LANGUAGE SQL EXECUTE AS OWNER
 AS $$
 DECLARE
-  party VARCHAR DEFAULT (SELECT ROOM.PARTY_OF(CURRENT_ROLE()));
   n INT;
 BEGIN
-  IF (party IS NULL) THEN RETURN 'Only a party role can decide'; END IF;
+  IF (party NOT IN ('BANK', 'PARTNER')) THEN RETURN 'Only a party can decide'; END IF;
   IF (decision NOT IN ('Approved', 'Rejected')) THEN RETURN 'Decision must be Approved or Rejected'; END IF;
   n := (SELECT COUNT(*) FROM ROOM.SEGMENT_REQUESTS WHERE request_id = :request_id AND status = 'Awaiting approval');
   IF (n = 0) THEN RETURN 'Request is not awaiting approval'; END IF;
   DELETE FROM ROOM.APPROVALS WHERE request_id = :request_id AND party = :party;
-  INSERT INTO ROOM.APPROVALS SELECT :request_id, :party, CURRENT_ROLE(), :decision, ROOM.BIZ_NOW();
+  INSERT INTO ROOM.APPROVALS SELECT :request_id, :party, 'PDCR_' || :party || '_ROLE', :decision, ROOM.BIZ_NOW();
   n := (SELECT COUNT(DISTINCT party) FROM ROOM.APPROVALS WHERE request_id = :request_id AND decision = 'Approved');
   UPDATE ROOM.SEGMENT_REQUESTS
      SET status = CASE WHEN :decision = 'Rejected' THEN 'Rejected' WHEN :n = 2 THEN 'Approved' ELSE status END
@@ -382,6 +376,43 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE PROCEDURE ROOM.BANK_REQUEST_SEGMENT(segment_name VARCHAR, segment_filter VARCHAR, region_filter VARCHAR, purpose VARCHAR)
+  RETURNS VARCHAR LANGUAGE SQL EXECUTE AS OWNER
+AS $$
+DECLARE r VARCHAR;
+BEGIN
+  CALL ROOM.REQUEST_SEGMENT_AS('BANK', :segment_name, :segment_filter, :region_filter, :purpose) INTO :r;
+  RETURN r;
+END;
+$$;
+CREATE OR REPLACE PROCEDURE ROOM.PARTNER_REQUEST_SEGMENT(segment_name VARCHAR, segment_filter VARCHAR, region_filter VARCHAR, purpose VARCHAR)
+  RETURNS VARCHAR LANGUAGE SQL EXECUTE AS OWNER
+AS $$
+DECLARE r VARCHAR;
+BEGIN
+  CALL ROOM.REQUEST_SEGMENT_AS('PARTNER', :segment_name, :segment_filter, :region_filter, :purpose) INTO :r;
+  RETURN r;
+END;
+$$;
+CREATE OR REPLACE PROCEDURE ROOM.BANK_DECIDE_SEGMENT(request_id VARCHAR, decision VARCHAR)
+  RETURNS VARCHAR LANGUAGE SQL EXECUTE AS OWNER
+AS $$
+DECLARE r VARCHAR;
+BEGIN
+  CALL ROOM.DECIDE_SEGMENT_AS('BANK', :request_id, :decision) INTO :r;
+  RETURN r;
+END;
+$$;
+CREATE OR REPLACE PROCEDURE ROOM.PARTNER_DECIDE_SEGMENT(request_id VARCHAR, decision VARCHAR)
+  RETURNS VARCHAR LANGUAGE SQL EXECUTE AS OWNER
+AS $$
+DECLARE r VARCHAR;
+BEGIN
+  CALL ROOM.DECIDE_SEGMENT_AS('PARTNER', :request_id, :decision) INTO :r;
+  RETURN r;
+END;
+$$;
+
 -- Export runs with the room's rights: it alone can resolve the overlap to the
 -- partner's own customer ids. It writes them where only the partner can read,
 -- and refuses an audience below the minimum group size.
@@ -389,11 +420,16 @@ CREATE OR REPLACE PROCEDURE ROOM.EXPORT_SEGMENT(request_id VARCHAR)
   RETURNS VARCHAR LANGUAGE SQL EXECUTE AS OWNER
 AS $$
 DECLARE
-  st VARCHAR; seg VARCHAR; reg VARCHAR; n INT;
+  st VARCHAR; seg VARCHAR; reg VARCHAR; n INT; approved INT; rejected INT;
 BEGIN
   SELECT status, segment_filter, region_filter INTO :st, :seg, :reg FROM ROOM.SEGMENT_REQUESTS WHERE request_id = :request_id;
   IF (st IS NULL) THEN RETURN 'Unknown request'; END IF;
-  IF (st <> 'Approved') THEN RETURN 'Not exported: both parties must approve first (status: ' || st || ')'; END IF;
+  -- Count the approvals themselves rather than trust the status column.
+  approved := (SELECT COUNT(DISTINCT party) FROM ROOM.APPROVALS WHERE request_id = :request_id AND decision = 'Approved' AND party IN ('BANK', 'PARTNER'));
+  rejected := (SELECT COUNT(*) FROM ROOM.APPROVALS WHERE request_id = :request_id AND decision = 'Rejected');
+  IF (st <> 'Approved' OR approved < 2 OR rejected > 0) THEN
+    RETURN 'Not exported: both parties must approve first (status: ' || st || ', approving parties: ' || approved || ')';
+  END IF;
   n := (SELECT COUNT(*) FROM PARTNER.PARTNER_CUSTOMERS pc JOIN BANK.CARDHOLDERS ch ON ch.match_key = pc.match_key
          WHERE ch.segment = :seg AND (:reg IS NULL OR ch.region = :reg));
   IF (n < 50) THEN
@@ -454,9 +490,16 @@ CREATE OR REPLACE PROCEDURE ROOM.POLICY_INVENTORY()
   LANGUAGE SQL EXECUTE AS OWNER
 AS $$
 DECLARE
-  res RESULTSET DEFAULT (
-    SELECT ref_schema_name || '.' || ref_entity_name AS object_name, policy_kind, policy_schema || '.' || policy_name AS policy_name,
-           ref_column_name AS column_name, policy_status AS status
+  q1 VARCHAR; q2 VARCHAR; res RESULTSET;
+BEGIN
+  -- The policies Snowflake reports on each registered view, plus the views each
+  -- share actually carries (this role owns the shares, so it can list their grants).
+  SHOW GRANTS TO SHARE PDCR_BANK_TO_PARTNER;
+  q1 := LAST_QUERY_ID();
+  SHOW GRANTS TO SHARE PDCR_PARTNER_TO_BANK;
+  q2 := LAST_QUERY_ID();
+  res := (
+    SELECT ref_schema_name || '.' || ref_entity_name, policy_kind, policy_schema || '.' || policy_name, ref_column_name, policy_status
     FROM TABLE(PARTNER_CLEAN_ROOM_DEMO.INFORMATION_SCHEMA.POLICY_REFERENCES(REF_ENTITY_NAME => 'PARTNER_CLEAN_ROOM_DEMO.BANK.SHARED_CARDHOLDERS_V', REF_ENTITY_DOMAIN => 'VIEW'))
     UNION ALL
     SELECT ref_schema_name || '.' || ref_entity_name, policy_kind, policy_schema || '.' || policy_name, ref_column_name, policy_status
@@ -464,8 +507,13 @@ DECLARE
     UNION ALL
     SELECT ref_schema_name || '.' || ref_entity_name, policy_kind, policy_schema || '.' || policy_name, ref_column_name, policy_status
     FROM TABLE(PARTNER_CLEAN_ROOM_DEMO.INFORMATION_SCHEMA.POLICY_REFERENCES(REF_ENTITY_NAME => 'PARTNER_CLEAN_ROOM_DEMO.PARTNER.SHARED_CAMPAIGN_RESULTS_V', REF_ENTITY_DOMAIN => 'VIEW'))
+    UNION ALL
+    SELECT SPLIT_PART("name", '.', 2) || '.' || SPLIT_PART("name", '.', 3), 'SHARE', "grantee_name", NULL, "privilege"
+    FROM TABLE(RESULT_SCAN(:q1)) WHERE "granted_on" = 'VIEW'
+    UNION ALL
+    SELECT SPLIT_PART("name", '.', 2) || '.' || SPLIT_PART("name", '.', 3), 'SHARE', "grantee_name", NULL, "privilege"
+    FROM TABLE(RESULT_SCAN(:q2)) WHERE "granted_on" = 'VIEW'
     ORDER BY 1, 2, 4);
-BEGIN
   RETURN TABLE(res);
 END;
 $$;
@@ -515,26 +563,14 @@ GRANT SELECT ON TABLE ROOM.SEGMENT_REQUESTS TO ROLE PDCR_PARTNER_ROLE;
 GRANT SELECT ON TABLE ROOM.APPROVALS TO ROLE PDCR_PARTNER_ROLE;
 GRANT SELECT ON TABLE ROOM.AUDIT_LOG TO ROLE PDCR_PARTNER_ROLE;
 GRANT SELECT ON TABLE PARTNER.PARTNER_CAMPAIGNS TO ROLE PDCR_BANK_ROLE;  -- campaign names and dates, no customers
-GRANT INSERT, UPDATE ON TABLE ROOM.SEGMENT_REQUESTS TO ROLE PDCR_BANK_ROLE;
-GRANT INSERT, UPDATE ON TABLE ROOM.SEGMENT_REQUESTS TO ROLE PDCR_PARTNER_ROLE;
-GRANT INSERT, DELETE ON TABLE ROOM.APPROVALS TO ROLE PDCR_BANK_ROLE;
-GRANT INSERT, DELETE ON TABLE ROOM.APPROVALS TO ROLE PDCR_PARTNER_ROLE;
-GRANT INSERT ON TABLE ROOM.AUDIT_LOG TO ROLE PDCR_BANK_ROLE;
-GRANT INSERT ON TABLE ROOM.AUDIT_LOG TO ROLE PDCR_PARTNER_ROLE;
-GRANT USAGE ON FUNCTION ROOM.BIZ_NOW() TO ROLE PDCR_BANK_ROLE;
-GRANT USAGE ON FUNCTION ROOM.BIZ_NOW() TO ROLE PDCR_PARTNER_ROLE;
-GRANT USAGE ON FUNCTION ROOM.PARTY_OF(VARCHAR) TO ROLE PDCR_BANK_ROLE;
-GRANT USAGE ON FUNCTION ROOM.PARTY_OF(VARCHAR) TO ROLE PDCR_PARTNER_ROLE;
-GRANT USAGE ON PROCEDURE ROOM.LOG_EVENT(VARCHAR, VARCHAR) TO ROLE PDCR_BANK_ROLE;
-GRANT USAGE ON PROCEDURE ROOM.LOG_EVENT(VARCHAR, VARCHAR) TO ROLE PDCR_PARTNER_ROLE;
-GRANT USAGE ON PROCEDURE ROOM.REQUEST_SEGMENT(VARCHAR, VARCHAR, VARCHAR, VARCHAR) TO ROLE PDCR_BANK_ROLE;
-GRANT USAGE ON PROCEDURE ROOM.REQUEST_SEGMENT(VARCHAR, VARCHAR, VARCHAR, VARCHAR) TO ROLE PDCR_PARTNER_ROLE;
-GRANT USAGE ON PROCEDURE ROOM.DECIDE_SEGMENT(VARCHAR, VARCHAR) TO ROLE PDCR_BANK_ROLE;
-GRANT USAGE ON PROCEDURE ROOM.DECIDE_SEGMENT(VARCHAR, VARCHAR) TO ROLE PDCR_PARTNER_ROLE;
+-- No direct writes: requests, approvals and the audit log change only through
+-- the procedures below. RESET_EXAMPLE stays with PDCR_ADMIN_ROLE, its owner.
+GRANT USAGE ON PROCEDURE ROOM.BANK_REQUEST_SEGMENT(VARCHAR, VARCHAR, VARCHAR, VARCHAR) TO ROLE PDCR_BANK_ROLE;
+GRANT USAGE ON PROCEDURE ROOM.BANK_DECIDE_SEGMENT(VARCHAR, VARCHAR) TO ROLE PDCR_BANK_ROLE;
+GRANT USAGE ON PROCEDURE ROOM.PARTNER_REQUEST_SEGMENT(VARCHAR, VARCHAR, VARCHAR, VARCHAR) TO ROLE PDCR_PARTNER_ROLE;
+GRANT USAGE ON PROCEDURE ROOM.PARTNER_DECIDE_SEGMENT(VARCHAR, VARCHAR) TO ROLE PDCR_PARTNER_ROLE;
 GRANT USAGE ON PROCEDURE ROOM.EXPORT_SEGMENT(VARCHAR) TO ROLE PDCR_BANK_ROLE;
 GRANT USAGE ON PROCEDURE ROOM.EXPORT_SEGMENT(VARCHAR) TO ROLE PDCR_PARTNER_ROLE;
-GRANT USAGE ON PROCEDURE ROOM.RESET_EXAMPLE() TO ROLE PDCR_BANK_ROLE;
-GRANT USAGE ON PROCEDURE ROOM.RESET_EXAMPLE() TO ROLE PDCR_PARTNER_ROLE;
 GRANT USAGE ON PROCEDURE ROOM.POLICY_INVENTORY() TO ROLE PDCR_BANK_ROLE;
 GRANT USAGE ON PROCEDURE ROOM.POLICY_INVENTORY() TO ROLE PDCR_PARTNER_ROLE;
 

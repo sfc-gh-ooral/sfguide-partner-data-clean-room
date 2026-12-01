@@ -14,7 +14,7 @@ A card issuer (Orlenby Bank) and its co-brand retail partner (Quillmere Home) ea
 
 | Screen | What it shows | Snowflake capability |
 |---|---|---|
-| 1 Setup | Each party's registered view, its join key, allowed and withheld columns, and the policies Snowflake reports on it | Aggregation and projection policies, `INFORMATION_SCHEMA.POLICY_REFERENCES`, Secure Data Sharing (provider side) |
+| 1 Setup | Each party's registered view, its join key, allowed and withheld columns, and the policies Snowflake reports on it | Aggregation and projection policies, `INFORMATION_SCHEMA.POLICY_REFERENCES`, Secure Data Sharing (each view's share, read live with `SHOW GRANTS TO SHARE`) |
 | 2 Overlap | Shared customers by segment and region, small groups merged, and three queries the room refuses | Aggregation policy (minimum group size 50), projection policy on the match key |
 | 3 Lift | Exposed vs control partner sales by region, segment or both, with 95% intervals and an AI summary | Aggregation policy on both campaign arms, Cortex `AI_COMPLETE` |
 | 4 Activation | Two-party approval, export of the partner's own ids, blocked small audiences, audit log | Stored procedures (caller's rights for decisions, owner's rights for export) |
@@ -57,7 +57,7 @@ If a live call fails, the screen shows Snowflake's error; it never falls back to
 | Secure views | `BANK.SHARED_CARDHOLDERS_V`, `PARTNER.SHARED_CUSTOMERS_V`, `PARTNER.SHARED_CAMPAIGN_RESULTS_V` | What each party offers the room |
 | Policies | `BANK.MIN_GROUP_50`, `PARTNER.MIN_GROUP_50` (aggregation); `BANK.JOIN_ONLY_KEY`, `PARTNER.JOIN_ONLY_KEY` (projection) | Attached to the three shared views |
 | Shares | `PDCR_BANK_TO_PARTNER`, `PDCR_PARTNER_TO_BANK` | Carry the shared views; no consumer accounts are added |
-| Functions and procedures | `ROOM.BIZ_NOW`, `ROOM.PARTY_OF`, `ROOM.LOG_EVENT`, `ROOM.REQUEST_SEGMENT`, `ROOM.DECIDE_SEGMENT`, `ROOM.EXPORT_SEGMENT`, `ROOM.RESET_EXAMPLE`, `ROOM.POLICY_INVENTORY` | The room's workflow |
+| Functions and procedures | `ROOM.BIZ_NOW`, `ROOM.BANK_REQUEST_SEGMENT`, `ROOM.PARTNER_REQUEST_SEGMENT`, `ROOM.BANK_DECIDE_SEGMENT`, `ROOM.PARTNER_DECIDE_SEGMENT`, `ROOM.REQUEST_SEGMENT_AS` and `ROOM.DECIDE_SEGMENT_AS` (internal, granted to no party), `ROOM.EXPORT_SEGMENT`, `ROOM.RESET_EXAMPLE` (admin only), `ROOM.POLICY_INVENTORY` | The room's workflow |
 
 Setup also grants `CREATE DATABASE` and `CREATE SHARE` to `PDCR_ADMIN_ROLE`, `SNOWFLAKE.CORTEX_USER` to `PDCR_BANK_ROLE`, and the three roles to your user. Cleanup drops all of it.
 
@@ -84,6 +84,8 @@ Credits come from `WAREHOUSE_METERING_HISTORY` for `PDCR_WH` and `SNOWFLAKE.ACCO
 - **Hashing is illustrative.** A salted SHA-256 of a synthetic email stands in for agreed identity resolution. Real matching needs normalization rules, a protected salt and a match-rate check.
 - **Lift is a simple difference in means** with a normal 95% interval, per group. It doesn't adjust for multiple comparisons (the Patio Season Midwest result is likely noise) or for pre-period gaps.
 - **Export is a stored procedure, not a clean-room activation connector.** It writes the partner's own customer ids to a partner-only table.
+- **One user holds both party roles here**, plus `PDCR_ADMIN_ROLE` for Reset (`sql/setup.sql`, section 1). The two-party rule is enforced between roles; in a real deployment each party's roles belong to different people in different accounts.
+- **Repeated exports are another differencing channel.** Each export reports an audience count, so overlapping approved segments can narrow down a small group. Approvers should review requests against the segments already exported.
 - **AI explanations** see only aggregates that passed the policies. The app checks every percentage and dollar figure against the fact pack and flags any that don't match; it doesn't check the reasoning.
 
 ## Customize with Cortex Code
@@ -98,8 +100,9 @@ For the full walkthrough, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
 - Each party exposes one secure view per dataset, with an aggregation policy (minimum group size 50) and a projection policy on the hashed match key.
 - The app runs fixed analysis templates as the bank role, so the partner's policies decide what comes back; groups under 50 come back as one unlabeled remainder row.
-- Approvals are caller's-rights procedures that record the calling party; export is an owner's-rights procedure that checks both approvals and the audience size, then writes the partner's own ids where only the partner can read them.
-- Every request, decision and export lands in `ROOM.AUDIT_LOG`.
+- Neither party role can write to the room tables. Requests and decisions go through owner's-rights procedures, one set per party (`ROOM.BANK_*` granted only to the bank role, `ROOM.PARTNER_*` only to the partner role), so the procedure, not the caller, records which party acted.
+- Export is an owner's-rights procedure that counts the distinct approving parties in `ROOM.APPROVALS` and checks the audience size, then writes the partner's own ids where only the partner can read them. Reset belongs to `PDCR_ADMIN_ROLE` only.
+- Every request, decision and export lands in `ROOM.AUDIT_LOG`, which only those procedures write.
 
 Architecture, KPI formulas and adaptation steps are in [BUILD-GUIDE.md](BUILD-GUIDE.md).
 

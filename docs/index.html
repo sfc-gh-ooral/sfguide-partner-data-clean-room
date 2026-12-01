@@ -172,11 +172,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
     <div class="two">
       <figure class="shot">
         <div class="frame"><img src="images/06-activation.png" width="1440" height="900" loading="lazy" alt="Activation screen acting as Orlenby Bank: R-101 Premier overlap exported with 722 customers, R-102 Premier overlap West exported with 199 after the bank's approval, a message that the R-103 export was blocked below 50, the partner-only activation audience panel and the audit log."></div>
-        <figcaption><span class="cap">Stored procedures</span><b>Activation.</b> A segment leaves the room only with both approvals and at least 50 people, as the partner's own ids in a table only the partner can read. Every step is in the audit log.</figcaption>
+        <figcaption><span class="cap">Stored procedures</span><b>Activation.</b> A segment leaves the room only with both approvals and at least 50 people, as the partner's own ids in a table only the partner can read. Every step is in the audit log. The screenshot shows the screen after the bank approved R-102; the seeded state has it awaiting approval.</figcaption>
       </figure>
       <figure class="shot">
         <div class="frame"><img src="images/01-setup.png" width="1440" height="900" loading="lazy" alt="Setup screen: Orlenby Bank with 60,000 cardholders and Quillmere Home with 40,000 customers, each registered view with its join key, allowed and withheld columns, the aggregation and projection policies reported on it, and the share that carries it."></div>
-        <figcaption><span class="cap">POLICY_REFERENCES · Secure Data Sharing</span><b>Setup.</b> Each party's registered view, what it allows and withholds, the policies Snowflake reports on it, and the share that carries it.</figcaption>
+        <figcaption><span class="cap">POLICY_REFERENCES · Secure Data Sharing</span><b>Setup.</b> Each party's registered view, what it allows and withholds, the policies Snowflake reports on it, and the share it is granted to, read live with SHOW GRANTS TO SHARE.</figcaption>
       </figure>
     </div>
   </div>
@@ -198,7 +198,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
         <tbody>
           <tr><td>Aggregation policies</td><td>Force the other party to aggregate; groups under 50 become a remainder row</td><td><a href="https://docs.snowflake.com/en/user-guide/aggregation-policies">Aggregation policies</a></td></tr>
           <tr><td>Projection policies</td><td>Let the hashed key be joined on but never selected</td><td><a href="https://docs.snowflake.com/en/user-guide/projection-policies">Projection policies</a></td></tr>
-          <tr><td>Secure views and Secure Data Sharing</td><td>Each party offers only allowed columns; two shares carry the views (provider side)</td><td><a href="https://docs.snowflake.com/en/user-guide/data-sharing-intro">Secure Data Sharing</a></td></tr>
+          <tr><td>Secure views and Secure Data Sharing</td><td>Each party offers only allowed columns; two shares carry the views, and the Setup screen reads each share's grants live</td><td><a href="https://docs.snowflake.com/en/user-guide/data-sharing-intro">Secure Data Sharing</a></td></tr>
           <tr><td>Stored procedures</td><td>Two-party approval, export to the partner, audit log</td><td><a href="https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights">Caller's and owner's rights</a></td></tr>
           <tr><td>Cortex AI_COMPLETE</td><td>Explains lift from aggregates only</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete">AI_COMPLETE</a></td></tr>
         </tbody>
@@ -233,7 +233,7 @@ npm run dev</pre></div>
 <footer>
   <div class="wrap">
     <span>Illustrative example on synthetic data. Fictional companies. Not an official Snowflake product. Apache 2.0.</span>
-    <span><a href="https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room">Repository</a> · Fonts: Sora and DM Mono (<a href="fonts/OFL-sora.txt">OFL</a>)</span>
+    <span><a href="https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room">Repository</a> · Fonts: Sora (<a href="fonts/OFL-sora.txt">OFL</a>) and DM Mono (<a href="fonts/OFL-dmmono.txt">OFL</a>)</span>
   </div>
 </footer>
 </body>

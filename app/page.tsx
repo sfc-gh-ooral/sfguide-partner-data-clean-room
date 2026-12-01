@@ -16,7 +16,9 @@ const TONE: Record<Party, { color: string; soft: string; pill: string }> = {
 
 function ObjectCard({ r, s }: { r: RegistryRow; s: Setup }) {
   const t = TONE[r.party];
-  const pols = s.policies.filter((p) => p.object_name === r.object_name);
+  const mine = s.policies.filter((p) => p.object_name === r.object_name);
+  const pols = mine.filter((p) => p.policy_kind !== 'SHARE');
+  const shares = mine.filter((p) => p.policy_kind === 'SHARE').map((p) => p.policy_name);
   return (
     <div className="rounded-lg p-3.5" style={{ background: 'var(--sheet)', border: '1px solid var(--rule)' }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,7 +45,8 @@ function ObjectCard({ r, s }: { r: RegistryRow; s: Setup }) {
           ))}
           {pols.length === 0 && <li className="pill pill-block">No policy found</li>}
         </ul>
-        <div className="text-[12px] muted mt-2 inline-flex items-center gap-1.5"><Share2 className="w-3.5 h-3.5" aria-hidden />Carried by share <span className="mono">{r.share_name}</span></div>
+        <div className="text-[12px] muted mt-2 inline-flex items-center gap-1.5"><Share2 className="w-3.5 h-3.5" aria-hidden />
+          {shares.length > 0 ? <>Granted to share <span className="mono">{shares.join(', ')}</span> (SHOW GRANTS TO SHARE)</> : <span style={{ color: 'var(--block)' }}>Not granted to any share</span>}</div>
       </div>
     </div>
   );
@@ -85,7 +88,7 @@ export default function SetupPage() {
           <section className="card card-pad mt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h2 className="h2">What the room allows</h2>
-              <div className="flex flex-wrap gap-1.5"><Powered>Aggregation policies</Powered><Powered>Projection policies</Powered><Powered>Secure Data Sharing (provider side)</Powered></div>
+              <div className="flex flex-wrap gap-1.5"><Powered>Aggregation policies</Powered><Powered>Projection policies</Powered><Powered>Secure Data Sharing</Powered></div>
             </div>
             <div className="grid sm:grid-cols-3 gap-3 text-[13px]">
               <div className="rounded-lg p-3" style={{ background: 'var(--lift-soft)' }}>

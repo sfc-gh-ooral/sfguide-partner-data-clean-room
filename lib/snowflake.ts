@@ -8,6 +8,7 @@ snowflake.configure({ logLevel: 'ERROR' });
 
 export const BANK_ROLE = 'PDCR_BANK_ROLE';
 export const PARTNER_ROLE = 'PDCR_PARTNER_ROLE';
+export const ADMIN_ROLE = 'PDCR_ADMIN_ROLE'; // only for Reset, which neither party may call
 export const DATABASE = process.env.SNOWFLAKE_DATABASE ?? 'PARTNER_CLEAN_ROOM_DEMO';
 const pools = new Map<string, Promise<snowflake.Connection>>();
 
