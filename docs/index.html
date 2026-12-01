@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner Data Clean Room · Snowflake example</title>
+<meta name="description" content="Measure audience overlap and campaign lift with a co-brand partner without either side seeing the other's customer records. A Snowflake example on synthetic data.">
+<meta name="theme-color" content="#2A2F36">
+<style>
+@font-face { font-family: "Sora"; src: url("fonts/sora.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "DM Mono"; src: url("fonts/dm-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("fonts/dm-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+:root { --paper:#F4F5F7; --sheet:#FFFFFF; --sheet-2:#EEF0F3; --rule:#DDE0E6; --ink:#1C2026; --ink-2:#4A515C; --muted:#646B76;
+  --room:#2A2F36; --on-room:#F3F4F6; --on-room-2:#C3C8D0; --bank:#33449A; --bank-soft:#E6E9F8; --partner:#A84B23; --partner-soft:#F8E9E1;
+  --lift:#1F7A55; --lift-soft:#E1F2EA; --block:#B3261E; --block-soft:#FBE7E5; --warn-soft:#FBF0D9; --warn:#8A5A00; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --paper:#12151A; --sheet:#1A1E24; --sheet-2:#232830; --rule:#2E343D; --ink:#E9EBEF; --ink-2:#B7BDC7; --muted:#959CA7;
+  --room:#0B0D10; --bank:#9AA8F0; --bank-soft:#232A4A; --partner:#F0A27C; --partner-soft:#3F2A20; --lift:#5BD3A0; --lift-soft:#173A2C; --block:#FF8A80; --block-soft:#44201E; --warn-soft:#3D3018; --warn:#F2C063; } }
+* { box-sizing: border-box; }
+html { overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 "Sora", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+code, .mono { font-family: "DM Mono", ui-monospace, monospace; font-size: .92em; }
+code { background: var(--sheet-2); padding: .05em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+header.top { background: var(--room); color: var(--on-room); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 58px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; min-width: 0; }
+.brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top nav { display: flex; gap: 18px; font-size: 13.5px; color: var(--on-room-2); }
+.top nav a { text-decoration: none; } .top nav a:hover { color: var(--on-room); }
+.hero { background: var(--room); color: var(--on-room); padding: 44px 0 56px; }
+.hero .grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.eyebrow { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; color: var(--on-room-2); }
+h1 { font-size: 40px; line-height: 1.12; letter-spacing: -.02em; margin: 10px 0 16px; font-weight: 700; }
+.hero p.lead { color: var(--on-room-2); font-size: 16.5px; margin: 0 0 22px; max-width: 560px; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 9px; font-weight: 600; font-size: 14px; text-decoration: none; border: 1px solid transparent; }
+.btn-primary { background: var(--on-room); color: #2A2F36; } .btn-ghost { border-color: rgba(243,244,246,.3); color: var(--on-room); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; font-size: 13px; color: var(--on-room-2); }
+.facts b { color: var(--on-room); font-weight: 600; }
+.venn { position: relative; aspect-ratio: 1.4; max-width: 520px; width: 100%; justify-self: end; }
+.venn .c { position: absolute; top: 6%; width: 64%; aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; padding: 0 9%; font-size: 13px; }
+.venn .b { left: 0; border: 2px solid #9AA8F0; background: rgba(154,168,240,.10); align-items: flex-start; }
+.venn .p { right: 0; border: 2px solid #F0A27C; background: rgba(240,162,124,.10); align-items: flex-end; text-align: right; }
+.venn .num { font-family: "DM Mono", monospace; font-size: 26px; color: var(--on-room); line-height: 1.1; }
+.venn .lbl { color: var(--on-room-2); }
+.venn .mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); text-align: center; font-size: 12.5px; color: var(--on-room); background: rgba(11,13,16,.55); border: 1px dashed rgba(243,244,246,.35); border-radius: 10px; padding: 8px 12px; }
+.venn .mid .num { font-size: 22px; }
+section { padding: 52px 0; }
+h2 { font-size: 26px; letter-spacing: -.01em; margin: 0 0 8px; line-height: 1.2; }
+.sub { color: var(--ink-2); margin: 0 0 26px; max-width: 720px; }
+.problem { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 20px; min-width: 0; }
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.card p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; margin-bottom: 10px; }
+.t-bank { background: var(--bank-soft); color: var(--bank); } .t-partner { background: var(--partner-soft); color: var(--partner); }
+.t-lift { background: var(--lift-soft); color: var(--lift); } .t-block { background: var(--block-soft); color: var(--block); } .t-plain { background: var(--sheet-2); color: var(--ink-2); }
+.shot { margin: 0 0 40px; }
+.shot .frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--rule); box-shadow: 0 12px 30px -14px rgba(20,24,30,.35); background: var(--sheet); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { margin-top: 12px; font-size: 14px; color: var(--ink-2); max-width: 860px; }
+.shot figcaption b { color: var(--ink); }
+.shot .cap { display: inline-block; font-family: "DM Mono", monospace; font-size: 12px; color: var(--bank); margin-right: 6px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.two > * { min-width: 0; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.steps li { counter-increment: s; }
+.steps li::before { content: counter(s); display: inline-flex; width: 26px; height: 26px; border-radius: 7px; align-items: center; justify-content: center; background: var(--room); color: var(--on-room); font-family: "DM Mono", monospace; font-size: 13px; margin-bottom: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.scroll { overflow-x: auto; position: relative; }
+.meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.meta .card b { display: block; font-family: "DM Mono", monospace; font-size: 20px; font-weight: 500; margin: 4px 0; }
+.label { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+pre { background: var(--sheet-2); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 13px/1.6 "DM Mono", monospace; margin: 10px 0 0; }
+.disclaimer { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); color: var(--ink); border-radius: 12px; padding: 14px 16px; font-size: 14px; }
+footer { border-top: 1px solid var(--rule); padding: 26px 0 40px; font-size: 13px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+@media (max-width: 900px) {
+  .hero .grid, .two { grid-template-columns: minmax(0, 1fr); }
+  .venn { justify-self: center; }
+  .problem, .steps, .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  h1 { font-size: 32px; }
+}
+@media (max-width: 560px) {
+  .top nav { display: none; }
+  .problem, .steps, .meta { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 28px; }
+  .venn .num { font-size: 20px; } .venn .c { font-size: 11.5px; } .venn .mid .num { font-size: 18px; }
+  section { padding: 38px 0; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F3F4F6"/><circle cx="12.5" cy="16" r="7.5" fill="none" stroke="#33449A" stroke-width="2.4"/><circle cx="19.5" cy="16" r="7.5" fill="none" stroke="#A84B23" stroke-width="2.4"/><path d="M16 9.6a7.5 7.5 0 0 1 0 12.8a7.5 7.5 0 0 1 0-12.8z" fill="#2A2F36"/></svg>
+      <span>Partner Data Clean Room</span>
+    </a>
+    <nav aria-label="Page"><a href="#screens">Screens</a><a href="#how">How it works</a><a href="#run">Run it</a><a href="https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room">Repository</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow">Snowflake example · Banking · Co-brand partnerships</div>
+      <h1>Measure what you share with a partner, without sharing your customers.</h1>
+      <p class="lead">A card issuer and its retail co-brand partner want to know how many customers they share, whether the partner's spring campaign moved sales among cardholders, and who should get the next offer. Neither can hand over a customer file. In this example each side offers a protected view, and Snowflake lets the other side join on a hashed key and read only groups of 50 or more.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="try/">Try it in your browser</a>
+        <a class="btn btn-ghost" href="https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room">View the repository</a>
+      </div>
+      <div class="facts"><span><b>No account</b> for the browser example</span><span><b>About 1 minute</b> to set up in Snowflake</span><span><b>About 0.02 credits</b> of XSMALL time to set up</span><span><b>Enterprise Edition</b> for live mode</span></div>
+    </div>
+    <div class="venn" role="img" aria-label="Orlenby Bank has 60,000 cardholders and Quillmere Home has 40,000 customers; 18,000 are shared, readable only in groups of at least 50">
+      <div class="c b"><div class="num">60,000</div><div class="lbl">Orlenby Bank cardholders</div></div>
+      <div class="c p"><div class="num">40,000</div><div class="lbl">Quillmere Home customers</div></div>
+      <div class="mid"><div class="num">18,000</div>shared · groups of 50+</div>
+    </div>
+  </div>
+</div>
+
+<main>
+<section>
+  <div class="wrap">
+    <div class="disclaimer"><b>Illustrative example.</b> Synthetic data and fictional companies (Orlenby Bank, Quillmere Home). The logic is illustrative and isn't legal, privacy or regulatory advice. Not an official Snowflake product and not supported by Snowflake Support.</div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>The questions both teams ask</h2>
+    <p class="sub">Co-brand and merchant partnerships run on shared answers. The usual workarounds are exchanging files or trusting a third party with both customer lists.</p>
+    <div class="problem">
+      <div class="card"><span class="tag t-bank">Overlap</span><h3>Who do we share?</h3><p>How many partner customers hold our card, and which segments and regions they are in, without either side learning which customers matched.</p></div>
+      <div class="card"><span class="tag t-lift">Lift</span><h3>Did the campaign work?</h3><p>Compare partner sales for exposed and holdout customers by the bank's segment and region, with the uncertainty shown.</p></div>
+      <div class="card"><span class="tag t-partner">Activation</span><h3>Who gets the next offer?</h3><p>Approve a segment on both sides, check it is big enough, and deliver it as the partner's own ids. The bank gets a count.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="screens" style="padding-top:0">
+  <div class="wrap">
+    <h2>What it looks like</h2>
+    <p class="sub">Screens from the running app on its synthetic data. Every number comes from the Snowflake queries the app runs in live mode.</p>
+
+    <figure class="shot">
+      <div class="frame"><img src="images/02-overlap.png" width="1440" height="900" loading="lazy" alt="Overlap screen: 60,000 bank cardholders, 40,000 partner customers and 18,000 shared; a note that Premier is 4.0% of shared customers but 23.7% of their home and garden spend; and a segment by region grid where the Private client row is hatched as below 50."></div>
+      <figcaption><span class="cap">Aggregation policy</span><b>Overlap.</b> The bank joins its view to the partner's on the hashed key. The partner's aggregation policy merges every group under 50 into one unlabeled remainder row, so the Private client cells show as hatched instead of exposing a handful of people.</figcaption>
+    </figure>
+
+    <figure class="shot">
+      <div class="frame"><img src="images/03-blocked.png" width="1440" height="900" loading="lazy" alt="Three queries the room should stop: selecting the partner's match keys is refused by a projection policy, reading joined rows is refused with 'aggregation required', and a Private client breakdown by region returns one remainder row with a NULL region and 52 customers."></div>
+      <figcaption><span class="cap">Projection and aggregation policies</span><b>Queries the room stops.</b> Run as the bank, these return Snowflake's own errors: the match key can be joined on but never selected, and rows can't be read without aggregating. The app filters nothing.</figcaption>
+    </figure>
+
+    <div class="two">
+      <figure class="shot">
+        <div class="frame"><img src="images/04-lift.png" width="1440" height="900" loading="lazy" alt="Lift screen for Spring Home Refresh by region: overall lift +9.9%, West +32.9% shown as the only significant bar with 95% interval whiskers, and a table of exposed and control averages with the pre-campaign gap."></div>
+        <figcaption><span class="cap">Aggregation policy on both arms</span><b>Lift.</b> Exposed vs holdout partner sales per shared customer. The spring campaign lifts sales in the West (+32.9%) while other regions stay inside their intervals.</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="frame"><img src="images/05-explain.png" width="1440" height="900" loading="lazy" alt="AI explanation panel labeled Sample AI response and AI_COMPLETE claude-sonnet-4-5, with a check that all 27 figures match the results, summarizing where the lift is concentrated, which results are not significant, and a next step."></div>
+        <figcaption><span class="cap">Cortex AI_COMPLETE</span><b>Explanation for both teams.</b> The model reads only aggregates that passed the policies. The app checks every percentage and dollar figure in the answer against those results.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <figure class="shot">
+        <div class="frame"><img src="images/06-activation.png" width="1440" height="900" loading="lazy" alt="Activation screen acting as Orlenby Bank: R-101 Premier overlap exported with 722 customers, R-102 Premier overlap West exported with 199 after the bank's approval, a message that the R-103 export was blocked below 50, the partner-only activation audience panel and the audit log."></div>
+        <figcaption><span class="cap">Stored procedures</span><b>Activation.</b> A segment leaves the room only with both approvals and at least 50 people, as the partner's own ids in a table only the partner can read. Every step is in the audit log.</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="frame"><img src="images/01-setup.png" width="1440" height="900" loading="lazy" alt="Setup screen: Orlenby Bank with 60,000 cardholders and Quillmere Home with 40,000 customers, each registered view with its join key, allowed and withheld columns, the aggregation and projection policies reported on it, and the share that carries it."></div>
+        <figcaption><span class="cap">POLICY_REFERENCES · Secure Data Sharing</span><b>Setup.</b> Each party's registered view, what it allows and withholds, the policies Snowflake reports on it, and the share that carries it.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="background:var(--sheet);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">The policies, not the app, decide what each side sees. Both parties run in one Snowflake account here; the shares are real and would carry the same views to a second account.</p>
+    <ol class="steps">
+      <li class="card"><h3>Register</h3><p>Each party offers a secure view of its own customers with an <b>aggregation policy</b> (minimum group size 50) and a <b>projection policy</b> on the hashed match key.</p></li>
+      <li class="card"><h3>Share</h3><p><b>Secure Data Sharing</b> shares carry each view and its policies. The other party gets exactly those views, nothing else.</p></li>
+      <li class="card"><h3>Analyze</h3><p>Fixed templates join the views and aggregate. Snowflake refuses row-level queries and merges small groups at compile time. <b>AI_COMPLETE</b> explains the results.</p></li>
+      <li class="card"><h3>Activate</h3><p><b>Stored procedures</b> record each party's approval and export the audience only when both approve and it has 50 or more people.</p></li>
+    </ol>
+    <div class="scroll" style="margin-top:28px">
+      <table>
+        <thead><tr><th>Snowflake capability</th><th>What it does here</th><th>Docs</th></tr></thead>
+        <tbody>
+          <tr><td>Aggregation policies</td><td>Force the other party to aggregate; groups under 50 become a remainder row</td><td><a href="https://docs.snowflake.com/en/user-guide/aggregation-policies">Aggregation policies</a></td></tr>
+          <tr><td>Projection policies</td><td>Let the hashed key be joined on but never selected</td><td><a href="https://docs.snowflake.com/en/user-guide/projection-policies">Projection policies</a></td></tr>
+          <tr><td>Secure views and Secure Data Sharing</td><td>Each party offers only allowed columns; two shares carry the views (provider side)</td><td><a href="https://docs.snowflake.com/en/user-guide/data-sharing-intro">Secure Data Sharing</a></td></tr>
+          <tr><td>Stored procedures</td><td>Two-party approval, export to the partner, audit log</td><td><a href="https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights">Caller's and owner's rights</a></td></tr>
+          <tr><td>Cortex AI_COMPLETE</td><td>Explains lift from aggregates only</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete">AI_COMPLETE</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:20px;font-size:14px">Need templates, a two-party UI, differential privacy or activation to ad platforms? Those are part of <a href="https://docs.snowflake.com/en/user-guide/cleanrooms/introduction">Snowflake Data Clean Rooms</a>. This example shows the same pattern with the native building blocks, in one account.</p>
+  </div>
+</section>
+
+<section id="run">
+  <div class="wrap">
+    <h2>Run it</h2>
+    <p class="sub">Click through the <a href="try/">browser example</a> with no account, or run the app locally and connect it to your own Snowflake account.</p>
+    <div class="meta">
+      <div class="card"><span class="label">Browser example</span><b>No install</b><p>Synthetic data, sample AI responses</p></div>
+      <div class="card"><span class="label">Setup time</span><b>~50 s</b><p>sql/setup.sql on an XSMALL warehouse</p></div>
+      <div class="card"><span class="label">Cost</span><b>~0.02 credits</b><p>For setup on XSMALL; queries take under a second, and each AI explanation about 0.004 AI credits</p></div>
+      <div class="card"><span class="label">Prerequisites</span><b>Enterprise</b><p>Edition, ACCOUNTADMIN for setup, Node.js 20.19+</p></div>
+    </div>
+    <div class="two" style="margin-top:20px">
+      <div class="card"><h3>Sample mode, locally</h3>
+<pre>git clone https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room.git
+cd sfguide-partner-data-clean-room
+npm install
+npm run dev</pre></div>
+      <div class="card"><h3>Live mode, on Snowflake</h3><p>Run <code>sql/setup.sql</code> in a worksheet, set three lines in <code>.env.local</code> for key-pair sign-in, and restart. Remove everything with <code>sql/cleanup.sql</code>. Full steps, objects, cost and known limitations are in the <a href="https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room#live-mode-deploy-to-your-account">README</a>; architecture and adaptation in the <a href="https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room/blob/main/BUILD-GUIDE.md">build guide</a>.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Illustrative example on synthetic data. Fictional companies. Not an official Snowflake product. Apache 2.0.</span>
+    <span><a href="https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room">Repository</a> · Fonts: Sora and DM Mono (<a href="fonts/OFL-sora.txt">OFL</a>)</span>
+  </div>
+</footer>
+</body>
+</html>

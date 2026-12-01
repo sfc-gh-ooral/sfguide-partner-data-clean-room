@@ -109,7 +109,7 @@ export default function LiftPage() {
             <Kpi label="Control" value={fmt(l.overall.control.customers)} note={`${money(l.overall.control.avg_during)} per customer`} />
             <Kpi label="Strongest group" value={best ? pct(best.lift) : 'None'} tone={best ? 'lift' : undefined} note={best ? `${best.group}, significant` : 'No group beats its interval'} />
           </div>
-          <div className="grid xl:grid-cols-[1.25fr_1fr] gap-4 mt-4">
+          <div className="grid 2xl:grid-cols-[1.25fr_1fr] gap-4 mt-4">
             <section className="card card-pad">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <h2 className="h2">{l.campaign.campaign_name}: lift by {BYS.find((b) => b.id === by)?.label.toLowerCase()}</h2>

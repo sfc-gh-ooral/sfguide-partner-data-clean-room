@@ -60,7 +60,7 @@ export default function SetupPage() {
       {!s && !error && <div className="grid md:grid-cols-2 gap-4"><Skeleton h={420} /><Skeleton h={420} /></div>}
       {s && (
         <>
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-2 gap-4 items-start">
             {s.parties.map((p) => {
               const t = TONE[p.party];
               return (

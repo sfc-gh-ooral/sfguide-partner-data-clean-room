@@ -1,7 +1,7 @@
 {
  "activation": {
   "source": "live",
-  "latencyMs": 261,
+  "latencyMs": 346,
   "requests": [
    {
     "request_id": "R-101",
@@ -83,56 +83,56 @@
   ],
   "audit": [
    {
-    "event_id": 27,
+    "event_id": 15,
     "logged_at": "2026-06-27 08:31:00",
     "party": "PARTNER",
     "action": "Approved segment",
     "detail": "R-103"
    },
    {
-    "event_id": 26,
+    "event_id": 14,
     "logged_at": "2026-06-26 09:05:00",
     "party": "BANK",
     "action": "Requested segment",
     "detail": "R-103 Private client overlap, Midwest (requester approval recorded)"
    },
    {
-    "event_id": 25,
+    "event_id": 13,
     "logged_at": "2026-06-24 15:40:00",
     "party": "PARTNER",
     "action": "Requested segment",
     "detail": "R-102 Premier overlap, West (requester approval recorded)"
    },
    {
-    "event_id": 28,
+    "event_id": 16,
     "logged_at": "2026-06-09 11:05:00",
     "party": "ROOM",
     "action": "Exported segment",
     "detail": "R-101: 722 partner customer ids written to PARTNER.ACTIVATION_AUDIENCE"
    },
    {
-    "event_id": 24,
+    "event_id": 12,
     "logged_at": "2026-06-09 11:02:00",
     "party": "PARTNER",
     "action": "Approved segment",
     "detail": "R-101"
    },
    {
-    "event_id": 23,
+    "event_id": 11,
     "logged_at": "2026-06-08 10:14:00",
     "party": "BANK",
     "action": "Requested segment",
     "detail": "R-101 Premier overlap (requester approval recorded)"
    },
    {
-    "event_id": 22,
+    "event_id": 10,
     "logged_at": "2026-06-01 09:20:00",
     "party": "PARTNER",
     "action": "Registered table",
     "detail": "PARTNER.SHARED_CUSTOMERS_V and PARTNER.SHARED_CAMPAIGN_RESULTS_V with MIN_GROUP_50 and JOIN_ONLY_KEY"
    },
    {
-    "event_id": 21,
+    "event_id": 9,
     "logged_at": "2026-06-01 09:00:00",
     "party": "BANK",
     "action": "Registered table",
@@ -148,7 +148,7 @@
  },
  "setup": {
   "source": "live",
-  "latencyMs": 1053,
+  "latencyMs": 2684,
   "registry": [
    {
     "position": 1,
@@ -259,7 +259,7 @@
  },
  "overlap": {
   "source": "live",
-  "latencyMs": 848,
+  "latencyMs": 845,
   "sql": "SELECT b.segment, b.region, COUNT(*) AS customers,\n       AVG(b.home_garden_spend_6m) AS avg_home_garden, AVG(b.total_spend_6m) AS avg_total\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CUSTOMERS_V p ON p.match_key = b.match_key\nGROUP BY b.segment, b.region",
   "bankCardholders": 60000,
   "partnerCustomers": 40000,
@@ -402,7 +402,7 @@
    "source": "live",
    "kind": "key",
    "sql": "SELECT match_key\nFROM PARTNER.SHARED_CUSTOMERS_V\nLIMIT 10",
-   "latencyMs": 153,
+   "latencyMs": 366,
    "blocked": true,
    "rows": [],
    "message": "SQL compilation error: The following columns are restricted by a Projection Policy. Please remove them from the list of projected columns:\n\n MATCH_KEY"
@@ -411,7 +411,7 @@
    "source": "live",
    "kind": "rows",
    "sql": "SELECT b.segment, p.loyalty_tier, p.sales_6m\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CUSTOMERS_V p ON p.match_key = b.match_key\nLIMIT 10",
-   "latencyMs": 231,
+   "latencyMs": 357,
    "blocked": true,
    "rows": [],
    "message": "SQL compilation error: Aggregation policy violation: aggregation required."
@@ -420,7 +420,7 @@
    "source": "live",
    "kind": "small",
    "sql": "SELECT b.region, COUNT(*) AS customers, AVG(p.sales_6m) AS avg_partner_sales\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CUSTOMERS_V p ON p.match_key = b.match_key\nWHERE b.segment = 'Private client'\nGROUP BY b.region",
-   "latencyMs": 898,
+   "latencyMs": 560,
    "blocked": false,
    "rows": [
     {
@@ -435,7 +435,7 @@
  "lift": {
   "QH-C01|region": {
    "source": "live",
-   "latencyMs": 642,
+   "latencyMs": 575,
    "sql": "SELECT b.region AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
    "campaign": {
     "campaign_id": "QH-C01",
@@ -582,7 +582,7 @@
   },
   "QH-C01|segment": {
    "source": "live",
-   "latencyMs": 767,
+   "latencyMs": 604,
    "sql": "SELECT b.segment AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
    "campaign": {
     "campaign_id": "QH-C01",
@@ -732,7 +732,7 @@
   },
   "QH-C01|segment_region": {
    "source": "live",
-   "latencyMs": 456,
+   "latencyMs": 704,
    "sql": "SELECT b.segment || ' \u00b7 ' || b.region AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
    "campaign": {
     "campaign_id": "QH-C01",
@@ -1093,7 +1093,7 @@
   },
   "QH-C02|region": {
    "source": "live",
-   "latencyMs": 405,
+   "latencyMs": 580,
    "sql": "SELECT b.region AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
    "campaign": {
     "campaign_id": "QH-C02",
@@ -1240,7 +1240,7 @@
   },
   "QH-C02|segment": {
    "source": "live",
-   "latencyMs": 407,
+   "latencyMs": 585,
    "sql": "SELECT b.segment AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
    "campaign": {
     "campaign_id": "QH-C02",
@@ -1390,7 +1390,7 @@
   },
   "QH-C02|segment_region": {
    "source": "live",
-   "latencyMs": 444,
+   "latencyMs": 790,
    "sql": "SELECT b.segment || ' \u00b7 ' || b.region AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
    "campaign": {
     "campaign_id": "QH-C02",
@@ -1731,9 +1731,9 @@
  "explain": {
   "QH-C01": {
    "source": "live",
-   "latencyMs": 5782,
+   "latencyMs": 6693,
    "model": "claude-sonnet-4-5",
-   "text": "**Campaign lift and concentration:**\nThe Spring Home Refresh campaign delivered a significant overall lift of +9.9% (95% interval \u00b15.1%) across all shared customers, with exposed customers averaging $97 versus control at $88. Lift concentrated in two areas: the West region showed +32.9% lift (\u00b110.1%, significant), where exposed customers averaged $131 compared to control at $98, and the Small business segment posted +14.5% lift (\u00b19.1%, significant) at $132 versus $115. The Everyday segment also showed significant lift at +10.9% (\u00b15.0%).\n\n**Non-significant results and pre-period comparison:**\nNortheast (+3.9%, \u00b110.2%), Southeast (\u22126.8%, \u00b19.7%), Midwest (+4.9%, \u00b110.7%), Premier (+2.9%, \u00b111.2%), and Student (+11.3%, \u00b114.8%) results were not significant. The overall pre-period gap of +3.4% suggests exposed and control groups differed before campaign launch, with the West showing the largest pre-existing gap at +8.0% and Premier at +7.1%.\n\n**Next step:**\nInvestigate why the West region dramatically outperformed while Southeast saw negative lift, and explore replicating Small business and Everyday tactics.",
+   "text": "**Campaign Lift and Concentration**\n\nThe Spring Home Refresh campaign delivered a significant overall lift of +9.9% (95% interval \u00b15.1%) across all shared customers, with exposed customers averaging $97 versus control averaging $88. The lift was concentrated in the West region at +32.9% (95% interval \u00b110.1%, significant), where exposed customers averaged $131 compared to control at $98. By segment, Small business showed +14.5% lift (95% interval \u00b19.1%, significant) and Everyday +10.9% (95% interval \u00b15.0%, significant).\n\n**Non-Significant Results and Pre-Period Gaps**\n\nNortheast (+3.9%, 95% interval \u00b110.2%), Southeast (\u22126.8%, 95% interval \u00b19.7%), Midwest (+4.9%, 95% interval \u00b110.7%), Premier (+2.9%, 95% interval \u00b111.2%), and Student (+11.3%, 95% interval \u00b114.8%) results were not significant. The overall pre-period gap of +3.4% suggests exposed and control groups had modest baseline differences. West's +8.0% pre-period gap and Premier's +7.1% gap indicate larger pre-existing purchase pattern differences that warrant caution in interpretation.\n\n**Recommended Next Step**\n\nThe campaign team should design a follow-up test focused on replicating the West region's strong performance, ensuring tighter baseline matching to reduce pre-period gaps above +3%.",
    "figures": [
     {
      "figure": "+9.9%",
@@ -1768,8 +1768,8 @@
      "found": true
     },
     {
-     "figure": "$98,",
-     "found": false
+     "figure": "$98",
+     "found": true
     },
     {
      "figure": "+14.5%",
@@ -1777,14 +1777,6 @@
     },
     {
      "figure": "9.1%",
-     "found": true
-    },
-    {
-     "figure": "$132",
-     "found": true
-    },
-    {
-     "figure": "$115",
      "found": true
     },
     {
@@ -1846,14 +1838,18 @@
     {
      "figure": "+7.1%",
      "found": true
+    },
+    {
+     "figure": "+3%",
+     "found": true
     }
    ]
   },
   "QH-C02": {
    "source": "live",
-   "latencyMs": 5224,
+   "latencyMs": 5603,
    "model": "claude-sonnet-4-5",
-   "text": "**Campaign Lift and Concentration**\n\nThe Patio Season email campaign drove a significant overall lift of +5.6% (95% interval \u00b14.9%) across all shared customers, with exposed customers averaging $90 versus control averaging $85. The lift concentrated in the Midwest region, which showed +10.9% (95% interval \u00b110.2%, significant) with exposed customers averaging $93 versus control averaging $84.\n\n**Non-Significant Results and Pre-Period Context**\n\nNortheast (+4.3%, \u00b19.8%), Southeast (+4.1%, \u00b19.8%), and West (+3.7%, \u00b19.3%) regional lifts were not significant. All customer segments\u2014Premier (+7.7%, \u00b112.9%), Small business (+5.8%, \u00b19.1%), Everyday (+2.8%, \u00b14.9%), and Student (\u22123.8%, \u00b113.8%)\u2014also showed non-significant results. The pre-period gap of +2.4% overall suggests exposed customers already spent slightly more before the campaign.\n\n**Recommended Next Step**\n\nThe campaign team should explore why the Midwest's significant +10.9% lift outperformed other regions and test adapted creative or targeting strategies in Northeast, Southeast, and West markets.",
+   "text": "**Campaign Lift and Concentration**\n\nThe Patio Season email campaign delivered a significant overall lift of +5.6% (95% interval \u00b14.9%) across all shared customers, with exposed customers averaging $90 versus control at $85. Regional analysis shows lift is concentrated in the Midwest at +10.9% (95% interval \u00b110.2%, significant), where exposed customers averaged $93 compared to control at $84. Other regions showed modest gains: Northeast +4.3%, Southeast +4.1%, and West +3.7%, none significant.\n\n**Non-Significant Results and Pre-Period Context**\n\nNortheast, Southeast, and West regional lifts were not significant, with 95% intervals of \u00b19.8%, \u00b19.8%, and \u00b19.3% respectively. All customer segments\u2014Premier +7.7%, Small business +5.8%, Everyday +2.8%, and Student \u22123.8%\u2014also fell short of significance. The overall pre-period gap of +2.4% suggests exposed customers already spent slightly more before the campaign, though the Midwest's +6.1% pre-gap warrants noting alongside its strong result.\n\n**Recommended Next Step**\n\nThe campaign team should explore what drove the Midwest's significant +10.9% lift to inform future targeting and creative strategy across other regions.",
    "figures": [
     {
      "figure": "+5.6%",
@@ -1896,15 +1892,15 @@
      "found": true
     },
     {
-     "figure": "9.8%",
-     "found": true
-    },
-    {
      "figure": "+4.1%",
      "found": true
     },
     {
      "figure": "+3.7%",
+     "found": true
+    },
+    {
+     "figure": "9.8%",
      "found": true
     },
     {
@@ -1916,15 +1912,7 @@
      "found": true
     },
     {
-     "figure": "12.9%",
-     "found": true
-    },
-    {
      "figure": "+5.8%",
-     "found": true
-    },
-    {
-     "figure": "9.1%",
      "found": true
     },
     {
@@ -1936,11 +1924,11 @@
      "found": true
     },
     {
-     "figure": "13.8%",
+     "figure": "+2.4%",
      "found": true
     },
     {
-     "figure": "+2.4%",
+     "figure": "+6.1%",
      "found": true
     }
    ]

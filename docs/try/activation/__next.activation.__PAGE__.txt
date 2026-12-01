@@ -1,0 +1,26 @@
+1:"$Sreact.fragment"
+2:I[47257,["/sfguide-partner-data-clean-room/try/_next/static/chunks/2hinkg8oa7rhf.js"],"ClientPageRoot"]
+3:I[80879,["/sfguide-partner-data-clean-room/try/_next/static/chunks/2hinkg8oa7rhf.js","/sfguide-partner-data-clean-room/try/_next/static/chunks/1n1_oyrnqcus_.js"],"default"]
+6:I[97367,["/sfguide-partner-data-clean-room/try/_next/static/chunks/2hinkg8oa7rhf.js"],"OutletBoundary"]
+7:"$Sreact.suspense"
+b:I[97367,["/sfguide-partner-data-clean-room/try/_next/static/chunks/2hinkg8oa7rhf.js"],"ViewportBoundary"]
+c:I[97367,["/sfguide-partner-data-clean-room/try/_next/static/chunks/2hinkg8oa7rhf.js"],"MetadataBoundary"]
+e:I[39756,["/sfguide-partner-data-clean-room/try/_next/static/chunks/2hinkg8oa7rhf.js"],"default"]
+f:I[37457,["/sfguide-partner-data-clean-room/try/_next/static/chunks/2hinkg8oa7rhf.js"],"default"]
+12:I[40253,["/sfguide-partner-data-clean-room/try/_next/static/chunks/2hinkg8oa7rhf.js"],"default"]
+:HL["/sfguide-partner-data-clean-room/try/_next/static/chunks/1qt8yq-d86ubh.css","style"]
+a:X
+11:X
+11:C
+0:{"buildId":"uTyzuIKgEy-m-td9D2DrT","data":[{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"Component":"$3","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@4","$@5"]}}],[["$","script","script-0",{"src":"/sfguide-partner-data-clean-room/try/_next/static/chunks/1n1_oyrnqcus_.js","async":true}]],["$","$L6",null,{"children":["$","$7",null,{"name":"Next.MetadataOutlet","children":"$@8"}]}]]}],"isPartial":"$@9","staleTime":"$a","varyParams":null},{"rsc":["$","$1","h",{"children":[null,["$","$Lb",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#2A2F36"}]]}],["$","div",null,{"hidden":true,"children":["$","$Lc",null,{"children":["$","$7",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Partner Data Clean Room (Snowflake example)"}],["$","meta","1",{"name":"description","content":"Measure audience overlap and campaign lift with a co-brand partner without either side seeing the other's customer records. Synthetic data."}]]}]}]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"isPartial":"$@d","staleTime":"$a","varyParams":null},{"rsc":["$","$1","c",{"children":[null,["$","$Le",null,{"parallelRouterKey":"children","template":["$","$Lf",null,{}]}]]}],"isPartial":"$@10","staleTime":"$a","varyParams":"$11"},{"rsc":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/sfguide-partner-data-clean-room/try/_next/static/chunks/1qt8yq-d86ubh.css","precedence":"next"}],["$","script","script-0",{"src":"/sfguide-partner-data-clean-room/try/_next/static/chunks/2hinkg8oa7rhf.js","async":true}]],["$","html",null,{"lang":"en","className":"sora_24309b3-module__0T98Aa__variable dm_mono_dd47e080-module__CUf0uW__variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"try{var t=localStorage.getItem('pdcr-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}"}}]}],["$","body",null,{"children":["$","$L12",null,{"children":["$","$Le",null,{"parallelRouterKey":"children","template":["$","$Lf",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}]]}],"isPartial":"$@13","staleTime":"$a","varyParams":null}],"isUpgradeableISRFallback":false,"a":"$@14","rootVaryParams":null,"needsRuntimeRequest":"$@15"}
+4:{}
+5:"$0:data:0:rsc:props:children:0:props:serverProvidedParams:params"
+8:null
+a:300
+15:true
+a:C
+14:0
+d:"$undefined"
+10:"$undefined"
+13:"$undefined"
+9:"$undefined"

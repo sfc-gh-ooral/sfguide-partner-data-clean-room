@@ -63,7 +63,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <div className="flex-1 max-w-[1320px] w-full mx-auto lg:flex lg:gap-6 lg:px-6">
         <nav className="rail lg:w-[200px] lg:shrink-0 lg:pt-6 border-b lg:border-b-0" style={{ borderColor: 'var(--rule)' }} aria-label="Steps">
-          <ol className="flex lg:flex-col gap-1 overflow-x-auto px-4 lg:px-0 py-2 lg:py-0 lg:sticky lg:top-6" style={{ scrollbarWidth: 'none' }}>
+          <ol className="flex lg:flex-col gap-1 overflow-x-auto px-4 lg:px-0 py-2 lg:py-0" style={{ scrollbarWidth: 'none' }}>
             {STEPS.map(({ href, label, icon: Icon }, i) => (
               <li key={href}>
                 <Link href={href} aria-current={active(href) ? 'page' : undefined}>

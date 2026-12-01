@@ -144,7 +144,7 @@ export default function OverlapPage() {
             </div>
           )}
 
-          <div className="grid xl:grid-cols-[1.35fr_1fr] gap-4 mt-4">
+          <div className="grid 2xl:grid-cols-[1.35fr_1fr] gap-4 mt-4">
             <section className="card card-pad">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h2 className="h2">Shared customers by segment and region</h2>
@@ -169,8 +169,8 @@ export default function OverlapPage() {
                     <YAxis tick={{ fontSize: 11, fill: 'var(--muted)' }} unit="%" />
                     <Tooltip formatter={(v) => `${Number(v).toFixed(1)}%`} contentStyle={{ background: 'var(--sheet)', border: '1px solid var(--rule)', borderRadius: 8, fontSize: 12 }} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="shareOfOverlap" name="Share of shared customers" fill="var(--bank)" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="shareOfHomeGarden" name="Share of home & garden spend" fill="var(--partner)" radius={[3, 3, 0, 0]} />
+                    <Bar isAnimationActive={false} dataKey="shareOfOverlap" name="Share of shared customers" fill="var(--bank)" radius={[3, 3, 0, 0]} />
+                    <Bar isAnimationActive={false} dataKey="shareOfHomeGarden" name="Share of home & garden spend" fill="var(--partner)" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
