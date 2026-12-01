@@ -1,0 +1,1976 @@
+{
+ "activation": {
+  "source": "live",
+  "latencyMs": 261,
+  "requests": [
+   {
+    "request_id": "R-101",
+    "position": 1,
+    "segment_name": "Premier overlap",
+    "segment_filter": "Premier",
+    "region_filter": null,
+    "purpose": "Co-brand card upgrade offer",
+    "requested_by": "BANK",
+    "requested_at": "2026-06-08 10:14:00",
+    "status": "Exported",
+    "audience_count": 722,
+    "approvals": [
+     {
+      "request_id": "R-101",
+      "party": "BANK",
+      "decided_by_role": "PDCR_BANK_ROLE",
+      "decision": "Approved",
+      "decided_at": "2026-06-08 10:14:00"
+     },
+     {
+      "request_id": "R-101",
+      "party": "PARTNER",
+      "decided_by_role": "PDCR_PARTNER_ROLE",
+      "decision": "Approved",
+      "decided_at": "2026-06-09 11:02:00"
+     }
+    ]
+   },
+   {
+    "request_id": "R-102",
+    "position": 2,
+    "segment_name": "Premier overlap, West",
+    "segment_filter": "Premier",
+    "region_filter": "West",
+    "purpose": "Patio Season follow-up in the West",
+    "requested_by": "PARTNER",
+    "requested_at": "2026-06-24 15:40:00",
+    "status": "Awaiting approval",
+    "audience_count": null,
+    "approvals": [
+     {
+      "request_id": "R-102",
+      "party": "PARTNER",
+      "decided_by_role": "PDCR_PARTNER_ROLE",
+      "decision": "Approved",
+      "decided_at": "2026-06-24 15:40:00"
+     }
+    ]
+   },
+   {
+    "request_id": "R-103",
+    "position": 3,
+    "segment_name": "Private client overlap, Midwest",
+    "segment_filter": "Private client",
+    "region_filter": "Midwest",
+    "purpose": "Private client event invitation",
+    "requested_by": "BANK",
+    "requested_at": "2026-06-26 09:05:00",
+    "status": "Approved",
+    "audience_count": null,
+    "approvals": [
+     {
+      "request_id": "R-103",
+      "party": "BANK",
+      "decided_by_role": "PDCR_BANK_ROLE",
+      "decision": "Approved",
+      "decided_at": "2026-06-26 09:05:00"
+     },
+     {
+      "request_id": "R-103",
+      "party": "PARTNER",
+      "decided_by_role": "PDCR_PARTNER_ROLE",
+      "decision": "Approved",
+      "decided_at": "2026-06-27 08:31:00"
+     }
+    ]
+   }
+  ],
+  "audit": [
+   {
+    "event_id": 27,
+    "logged_at": "2026-06-27 08:31:00",
+    "party": "PARTNER",
+    "action": "Approved segment",
+    "detail": "R-103"
+   },
+   {
+    "event_id": 26,
+    "logged_at": "2026-06-26 09:05:00",
+    "party": "BANK",
+    "action": "Requested segment",
+    "detail": "R-103 Private client overlap, Midwest (requester approval recorded)"
+   },
+   {
+    "event_id": 25,
+    "logged_at": "2026-06-24 15:40:00",
+    "party": "PARTNER",
+    "action": "Requested segment",
+    "detail": "R-102 Premier overlap, West (requester approval recorded)"
+   },
+   {
+    "event_id": 28,
+    "logged_at": "2026-06-09 11:05:00",
+    "party": "ROOM",
+    "action": "Exported segment",
+    "detail": "R-101: 722 partner customer ids written to PARTNER.ACTIVATION_AUDIENCE"
+   },
+   {
+    "event_id": 24,
+    "logged_at": "2026-06-09 11:02:00",
+    "party": "PARTNER",
+    "action": "Approved segment",
+    "detail": "R-101"
+   },
+   {
+    "event_id": 23,
+    "logged_at": "2026-06-08 10:14:00",
+    "party": "BANK",
+    "action": "Requested segment",
+    "detail": "R-101 Premier overlap (requester approval recorded)"
+   },
+   {
+    "event_id": 22,
+    "logged_at": "2026-06-01 09:20:00",
+    "party": "PARTNER",
+    "action": "Registered table",
+    "detail": "PARTNER.SHARED_CUSTOMERS_V and PARTNER.SHARED_CAMPAIGN_RESULTS_V with MIN_GROUP_50 and JOIN_ONLY_KEY"
+   },
+   {
+    "event_id": 21,
+    "logged_at": "2026-06-01 09:00:00",
+    "party": "BANK",
+    "action": "Registered table",
+    "detail": "BANK.SHARED_CARDHOLDERS_V with MIN_GROUP_50 and JOIN_ONLY_KEY"
+   }
+  ],
+  "partnerAudience": [
+   {
+    "request_id": "R-101",
+    "customers": 722
+   }
+  ]
+ },
+ "setup": {
+  "source": "live",
+  "latencyMs": 1053,
+  "registry": [
+   {
+    "position": 1,
+    "party": "BANK",
+    "party_name": "Orlenby Bank",
+    "object_name": "BANK.SHARED_CARDHOLDERS_V",
+    "purpose": "Who the cardholders are and what they spend",
+    "row_grain": "One row per cardholder",
+    "join_key": "match_key (SHA-256 of normalized email)",
+    "allowed_columns": "segment, region, total_spend_6m, home_garden_spend_6m",
+    "withheld_columns": "cardholder_id, open_date, transaction detail",
+    "min_group_size": 50,
+    "aggregation_policy": "BANK.MIN_GROUP_50",
+    "projection_policy": "BANK.JOIN_ONLY_KEY on match_key",
+    "share_name": "PDCR_BANK_TO_PARTNER"
+   },
+   {
+    "position": 2,
+    "party": "PARTNER",
+    "party_name": "Quillmere Home",
+    "object_name": "PARTNER.SHARED_CUSTOMERS_V",
+    "purpose": "Who the partner customers are",
+    "row_grain": "One row per customer",
+    "join_key": "match_key (SHA-256 of normalized email)",
+    "allowed_columns": "loyalty_tier, sales_6m",
+    "withheld_columns": "customer_id, home_region, order detail",
+    "min_group_size": 50,
+    "aggregation_policy": "PARTNER.MIN_GROUP_50",
+    "projection_policy": "PARTNER.JOIN_ONLY_KEY on match_key",
+    "share_name": "PDCR_PARTNER_TO_BANK"
+   },
+   {
+    "position": 3,
+    "party": "PARTNER",
+    "party_name": "Quillmere Home",
+    "object_name": "PARTNER.SHARED_CAMPAIGN_RESULTS_V",
+    "purpose": "Campaign arm and sales before and during each campaign",
+    "row_grain": "One row per customer per campaign",
+    "join_key": "match_key (SHA-256 of normalized email)",
+    "allowed_columns": "campaign_id, campaign_name, arm, sales_pre, sales_during, orders_during",
+    "withheld_columns": "customer_id, order_id, order dates",
+    "min_group_size": 50,
+    "aggregation_policy": "PARTNER.MIN_GROUP_50",
+    "projection_policy": "PARTNER.JOIN_ONLY_KEY on match_key",
+    "share_name": "PDCR_PARTNER_TO_BANK"
+   }
+  ],
+  "policies": [
+   {
+    "object_name": "BANK.SHARED_CARDHOLDERS_V",
+    "policy_kind": "AGGREGATION_POLICY",
+    "policy_name": "BANK.MIN_GROUP_50",
+    "column_name": null,
+    "status": "ACTIVE"
+   },
+   {
+    "object_name": "BANK.SHARED_CARDHOLDERS_V",
+    "policy_kind": "PROJECTION_POLICY",
+    "policy_name": "BANK.JOIN_ONLY_KEY",
+    "column_name": "MATCH_KEY",
+    "status": "ACTIVE"
+   },
+   {
+    "object_name": "PARTNER.SHARED_CAMPAIGN_RESULTS_V",
+    "policy_kind": "AGGREGATION_POLICY",
+    "policy_name": "PARTNER.MIN_GROUP_50",
+    "column_name": null,
+    "status": "ACTIVE"
+   },
+   {
+    "object_name": "PARTNER.SHARED_CAMPAIGN_RESULTS_V",
+    "policy_kind": "PROJECTION_POLICY",
+    "policy_name": "PARTNER.JOIN_ONLY_KEY",
+    "column_name": "MATCH_KEY",
+    "status": "ACTIVE"
+   },
+   {
+    "object_name": "PARTNER.SHARED_CUSTOMERS_V",
+    "policy_kind": "AGGREGATION_POLICY",
+    "policy_name": "PARTNER.MIN_GROUP_50",
+    "column_name": null,
+    "status": "ACTIVE"
+   },
+   {
+    "object_name": "PARTNER.SHARED_CUSTOMERS_V",
+    "policy_kind": "PROJECTION_POLICY",
+    "policy_name": "PARTNER.JOIN_ONLY_KEY",
+    "column_name": "MATCH_KEY",
+    "status": "ACTIVE"
+   }
+  ],
+  "parties": [
+   {
+    "party": "BANK",
+    "name": "Orlenby Bank",
+    "role": "PDCR_BANK_ROLE",
+    "rows": 60000,
+    "label": "cardholders (counted by the bank, as the bank)"
+   },
+   {
+    "party": "PARTNER",
+    "name": "Quillmere Home",
+    "role": "PDCR_PARTNER_ROLE",
+    "rows": 40000,
+    "label": "customers (counted by the partner, as the partner)"
+   }
+  ]
+ },
+ "overlap": {
+  "source": "live",
+  "latencyMs": 848,
+  "sql": "SELECT b.segment, b.region, COUNT(*) AS customers,\n       AVG(b.home_garden_spend_6m) AS avg_home_garden, AVG(b.total_spend_6m) AS avg_total\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CUSTOMERS_V p ON p.match_key = b.match_key\nGROUP BY b.segment, b.region",
+  "bankCardholders": 60000,
+  "partnerCustomers": 40000,
+  "overlap": 18000,
+  "cells": [
+   {
+    "segment": "Premier",
+    "region": "Northeast",
+    "customers": 173,
+    "avg_home_garden": 5170.24780347,
+    "avg_total": 21930.7965896
+   },
+   {
+    "segment": "Premier",
+    "region": "Southeast",
+    "customers": 190,
+    "avg_home_garden": 5374.99605263,
+    "avg_total": 22186.39531579
+   },
+   {
+    "segment": "Premier",
+    "region": "Midwest",
+    "customers": 160,
+    "avg_home_garden": 5389.8905625,
+    "avg_total": 22138.737375
+   },
+   {
+    "segment": "Premier",
+    "region": "West",
+    "customers": 199,
+    "avg_home_garden": 5321.35376884,
+    "avg_total": 22004.65180905
+   },
+   {
+    "segment": "Small business",
+    "region": "Northeast",
+    "customers": 822,
+    "avg_home_garden": 1312.79389294,
+    "avg_total": 10728.14686131
+   },
+   {
+    "segment": "Small business",
+    "region": "Southeast",
+    "customers": 774,
+    "avg_home_garden": 1378.15456072,
+    "avg_total": 10818.77064599
+   },
+   {
+    "segment": "Small business",
+    "region": "Midwest",
+    "customers": 715,
+    "avg_home_garden": 1314.79074126,
+    "avg_total": 10723.81643357
+   },
+   {
+    "segment": "Small business",
+    "region": "West",
+    "customers": 807,
+    "avg_home_garden": 1363.22998761,
+    "avg_total": 10833.12163569
+   },
+   {
+    "segment": "Everyday",
+    "region": "Northeast",
+    "customers": 3196,
+    "avg_home_garden": 632.56388611,
+    "avg_total": 5053.73605131
+   },
+   {
+    "segment": "Everyday",
+    "region": "Southeast",
+    "customers": 3014,
+    "avg_home_garden": 628.13201393,
+    "avg_total": 5042.72553417
+   },
+   {
+    "segment": "Everyday",
+    "region": "Midwest",
+    "customers": 2636,
+    "avg_home_garden": 624.3969044,
+    "avg_total": 5042.41070182
+   },
+   {
+    "segment": "Everyday",
+    "region": "West",
+    "customers": 3049,
+    "avg_home_garden": 620.2493998,
+    "avg_total": 5046.29791407
+   },
+   {
+    "segment": "Student",
+    "region": "Northeast",
+    "customers": 610,
+    "avg_home_garden": 242.63140984,
+    "avg_total": 1912.33906557
+   },
+   {
+    "segment": "Student",
+    "region": "Southeast",
+    "customers": 581,
+    "avg_home_garden": 245.29096386,
+    "avg_total": 1927.40156627
+   },
+   {
+    "segment": "Student",
+    "region": "Midwest",
+    "customers": 503,
+    "avg_home_garden": 234.43934394,
+    "avg_total": 1911.78664016
+   },
+   {
+    "segment": "Student",
+    "region": "West",
+    "customers": 519,
+    "avg_home_garden": 230.82377649,
+    "avg_total": 1898.59751445
+   }
+  ],
+  "remainder": {
+   "customers": 52,
+   "avg_home_garden": 3809.85884615,
+   "avg_total": 29521.3075
+  },
+  "segments": [
+   "Premier",
+   "Private client",
+   "Small business",
+   "Everyday",
+   "Student"
+  ],
+  "regions": [
+   "Northeast",
+   "Southeast",
+   "Midwest",
+   "West"
+  ]
+ },
+ "probes": {
+  "key": {
+   "source": "live",
+   "kind": "key",
+   "sql": "SELECT match_key\nFROM PARTNER.SHARED_CUSTOMERS_V\nLIMIT 10",
+   "latencyMs": 153,
+   "blocked": true,
+   "rows": [],
+   "message": "SQL compilation error: The following columns are restricted by a Projection Policy. Please remove them from the list of projected columns:\n\n MATCH_KEY"
+  },
+  "rows": {
+   "source": "live",
+   "kind": "rows",
+   "sql": "SELECT b.segment, p.loyalty_tier, p.sales_6m\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CUSTOMERS_V p ON p.match_key = b.match_key\nLIMIT 10",
+   "latencyMs": 231,
+   "blocked": true,
+   "rows": [],
+   "message": "SQL compilation error: Aggregation policy violation: aggregation required."
+  },
+  "small": {
+   "source": "live",
+   "kind": "small",
+   "sql": "SELECT b.region, COUNT(*) AS customers, AVG(p.sales_6m) AS avg_partner_sales\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CUSTOMERS_V p ON p.match_key = b.match_key\nWHERE b.segment = 'Private client'\nGROUP BY b.region",
+   "latencyMs": 898,
+   "blocked": false,
+   "rows": [
+    {
+     "region": null,
+     "customers": 52,
+     "avg_partner_sales": 2335.0725
+    }
+   ],
+   "message": "Every group was below 50, so Snowflake merged them into one remainder group with no region."
+  }
+ },
+ "lift": {
+  "QH-C01|region": {
+   "source": "live",
+   "latencyMs": 642,
+   "sql": "SELECT b.region AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
+   "campaign": {
+    "campaign_id": "QH-C01",
+    "campaign_name": "Spring Home Refresh",
+    "start_date": "2026-03-02",
+    "end_date": "2026-04-12",
+    "channel": "Email and co-brand card offer"
+   },
+   "campaigns": [
+    {
+     "campaign_id": "QH-C01",
+     "campaign_name": "Spring Home Refresh",
+     "start_date": "2026-03-02",
+     "end_date": "2026-04-12",
+     "channel": "Email and co-brand card offer"
+    },
+    {
+     "campaign_id": "QH-C02",
+     "campaign_name": "Patio Season",
+     "start_date": "2026-05-04",
+     "end_date": "2026-06-14",
+     "channel": "Email"
+    }
+   ],
+   "by": "region",
+   "groups": [
+    {
+     "group": "Northeast",
+     "exposed": {
+      "group": "Northeast",
+      "arm": "exposed",
+      "customers": 3590,
+      "avg_during": 85.79664624,
+      "sd_during": 123.652918771,
+      "avg_pre": 83.73666852
+     },
+     "control": {
+      "group": "Northeast",
+      "arm": "control",
+      "customers": 1224,
+      "avg_during": 82.57519608,
+      "sd_during": 131.356587661,
+      "avg_pre": 80.60216503
+     },
+     "lift": 0.03901232225811513,
+     "ci": 0.10169382066523708,
+     "significant": false,
+     "preGap": 0.03888857686184166
+    },
+    {
+     "group": "Southeast",
+     "exposed": {
+      "group": "Southeast",
+      "arm": "exposed",
+      "customers": 3455,
+      "avg_during": 84.81181476,
+      "sd_during": 124.123141642,
+      "avg_pre": 86.60611867
+     },
+     "control": {
+      "group": "Southeast",
+      "arm": "control",
+      "customers": 1120,
+      "avg_during": 90.97855357,
+      "sd_during": 133.898375846,
+      "avg_pre": 87.17828571
+     },
+     "lift": -0.06778233515501253,
+     "ci": 0.09746407477157945,
+     "significant": false,
+     "preGap": -0.006563182968558512
+    },
+    {
+     "group": "Midwest",
+     "exposed": {
+      "group": "Midwest",
+      "arm": "exposed",
+      "customers": 3014,
+      "avg_during": 86.203215,
+      "sd_during": 123.957305627,
+      "avg_pre": 82.17145985
+     },
+     "control": {
+      "group": "Midwest",
+      "arm": "control",
+      "customers": 1014,
+      "avg_during": 82.17037475,
+      "sd_during": 123.818565392,
+      "avg_pre": 80.3270217
+     },
+     "lift": 0.04907900520436659,
+     "ci": 0.10725146639872235,
+     "significant": false,
+     "preGap": 0.022961615045164807
+    },
+    {
+     "group": "West",
+     "exposed": {
+      "group": "West",
+      "arm": "exposed",
+      "customers": 3498,
+      "avg_during": 130.68633505,
+      "sd_during": 164.224105629,
+      "avg_pre": 86.55300172
+     },
+     "control": {
+      "group": "West",
+      "arm": "control",
+      "customers": 1085,
+      "avg_during": 98.33277419,
+      "sd_during": 138.97933563,
+      "avg_pre": 80.17666359
+     },
+     "lift": 0.32902113386413756,
+     "ci": 0.10067708881576963,
+     "significant": true,
+     "preGap": 0.07952860401633477
+    }
+   ],
+   "suppressed": null,
+   "overall": {
+    "group": "All shared customers",
+    "exposed": {
+     "group": null,
+     "arm": "exposed",
+     "customers": 13557,
+     "avg_during": 97.21856384,
+     "sd_during": 136.878832117,
+     "avg_pre": 84.84664454
+    },
+    "control": {
+     "group": null,
+     "arm": "control",
+     "customers": 4443,
+     "avg_during": 88.44920999,
+     "sd_during": 132.36672345,
+     "avg_pre": 82.09318253
+    },
+    "lift": 0.09914564359581579,
+    "ci": 0.05113782316708391,
+    "significant": true,
+    "preGap": 0.03354069028806106
+   }
+  },
+  "QH-C01|segment": {
+   "source": "live",
+   "latencyMs": 767,
+   "sql": "SELECT b.segment AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
+   "campaign": {
+    "campaign_id": "QH-C01",
+    "campaign_name": "Spring Home Refresh",
+    "start_date": "2026-03-02",
+    "end_date": "2026-04-12",
+    "channel": "Email and co-brand card offer"
+   },
+   "campaigns": [
+    {
+     "campaign_id": "QH-C01",
+     "campaign_name": "Spring Home Refresh",
+     "start_date": "2026-03-02",
+     "end_date": "2026-04-12",
+     "channel": "Email and co-brand card offer"
+    },
+    {
+     "campaign_id": "QH-C02",
+     "campaign_name": "Patio Season",
+     "start_date": "2026-05-04",
+     "end_date": "2026-06-14",
+     "channel": "Email"
+    }
+   ],
+   "by": "segment",
+   "groups": [
+    {
+     "group": "Premier",
+     "exposed": {
+      "group": "Premier",
+      "arm": "exposed",
+      "customers": 541,
+      "avg_during": 430.99972274,
+      "sd_during": 297.969391497,
+      "avg_pre": 366.90878004
+     },
+     "control": {
+      "group": "Premier",
+      "arm": "control",
+      "customers": 181,
+      "avg_during": 418.87370166,
+      "sd_during": 273.454051028,
+      "avg_pre": 342.63607735
+     },
+     "lift": 0.02894911051217708,
+     "ci": 0.11242268958531505,
+     "significant": false,
+     "preGap": 0.07084105934707408
+    },
+    {
+     "group": "Small business",
+     "exposed": {
+      "group": "Small business",
+      "arm": "exposed",
+      "customers": 2379,
+      "avg_during": 131.69185372,
+      "sd_during": 140.632527443,
+      "avg_pre": 119.16745691
+     },
+     "control": {
+      "group": "Small business",
+      "arm": "control",
+      "customers": 739,
+      "avg_during": 114.98516915,
+      "sd_during": 123.031020963,
+      "avg_pre": 112.07069012
+     },
+     "lift": 0.14529425571575993,
+     "ci": 0.09147027950862772,
+     "significant": true,
+     "preGap": 0.0633240214939439
+    },
+    {
+     "group": "Everyday",
+     "exposed": {
+      "group": "Everyday",
+      "arm": "exposed",
+      "customers": 8940,
+      "avg_during": 78.5133255,
+      "sd_during": 90.143219454,
+      "avg_pre": 67.55617114
+     },
+     "control": {
+      "group": "Everyday",
+      "arm": "control",
+      "customers": 2955,
+      "avg_during": 70.78822335,
+      "sd_during": 84.421482719,
+      "avg_pre": 66.69537733
+     },
+     "lift": 0.109129764590991,
+     "ci": 0.0504561602363024,
+     "significant": true,
+     "preGap": 0.012906348902427034
+    },
+    {
+     "group": "Student",
+     "exposed": {
+      "group": "Student",
+      "arm": "exposed",
+      "customers": 1656,
+      "avg_during": 30.3749215,
+      "sd_during": 43.135500351,
+      "avg_pre": 26.45782005
+     },
+     "control": {
+      "group": "Student",
+      "arm": "control",
+      "customers": 557,
+      "avg_during": 27.28175943,
+      "sd_during": 41.60934403,
+      "avg_pre": 26.45624776
+     },
+     "lift": 0.1133783940121782,
+     "ci": 0.14779250352557208,
+     "significant": false,
+     "preGap": 5.9429818402900736e-05
+    }
+   ],
+   "suppressed": {
+    "customers": 52,
+    "groups": []
+   },
+   "overall": {
+    "group": "All shared customers",
+    "exposed": {
+     "group": null,
+     "arm": "exposed",
+     "customers": 13557,
+     "avg_during": 97.21856384,
+     "sd_during": 136.878832117,
+     "avg_pre": 84.84664454
+    },
+    "control": {
+     "group": null,
+     "arm": "control",
+     "customers": 4443,
+     "avg_during": 88.44920999,
+     "sd_during": 132.36672345,
+     "avg_pre": 82.09318253
+    },
+    "lift": 0.09914564359581579,
+    "ci": 0.05113782316708391,
+    "significant": true,
+    "preGap": 0.03354069028806106
+   }
+  },
+  "QH-C01|segment_region": {
+   "source": "live",
+   "latencyMs": 456,
+   "sql": "SELECT b.segment || ' \u00b7 ' || b.region AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
+   "campaign": {
+    "campaign_id": "QH-C01",
+    "campaign_name": "Spring Home Refresh",
+    "start_date": "2026-03-02",
+    "end_date": "2026-04-12",
+    "channel": "Email and co-brand card offer"
+   },
+   "campaigns": [
+    {
+     "campaign_id": "QH-C01",
+     "campaign_name": "Spring Home Refresh",
+     "start_date": "2026-03-02",
+     "end_date": "2026-04-12",
+     "channel": "Email and co-brand card offer"
+    },
+    {
+     "campaign_id": "QH-C02",
+     "campaign_name": "Patio Season",
+     "start_date": "2026-05-04",
+     "end_date": "2026-06-14",
+     "channel": "Email"
+    }
+   ],
+   "by": "segment_region",
+   "groups": [
+    {
+     "group": "Premier \u00b7 West",
+     "exposed": {
+      "group": "Premier \u00b7 West",
+      "arm": "exposed",
+      "customers": 146,
+      "avg_during": 576.67424658,
+      "sd_during": 329.227152355,
+      "avg_pre": 385.61041096
+     },
+     "control": {
+      "group": "Premier \u00b7 West",
+      "arm": "control",
+      "customers": 53,
+      "avg_during": 435.92396226,
+      "sd_during": 256.901116073,
+      "avg_pre": 342.34584906
+     },
+     "lift": 0.322878062472858,
+     "ci": 0.2004542352134025,
+     "significant": true,
+     "preGap": 0.1263767678760943
+    },
+    {
+     "group": "Small business \u00b7 Northeast",
+     "exposed": {
+      "group": "Small business \u00b7 Northeast",
+      "arm": "exposed",
+      "customers": 622,
+      "avg_during": 121.60651125,
+      "sd_during": 129.265270436,
+      "avg_pre": 117.72393891
+     },
+     "control": {
+      "group": "Small business \u00b7 Northeast",
+      "arm": "control",
+      "customers": 200,
+      "avg_during": 105.21685,
+      "sd_during": 112.754134023,
+      "avg_pre": 129.74965
+     },
+     "lift": 0.1557703091282432,
+     "ci": 0.17714584656473376,
+     "significant": false,
+     "preGap": -0.0926839578372659
+    },
+    {
+     "group": "Small business \u00b7 Southeast",
+     "exposed": {
+      "group": "Small business \u00b7 Southeast",
+      "arm": "exposed",
+      "customers": 604,
+      "avg_during": 116.13612583,
+      "sd_during": 134.050461885,
+      "avg_pre": 123.90350993
+     },
+     "control": {
+      "group": "Small business \u00b7 Southeast",
+      "arm": "control",
+      "customers": 170,
+      "avg_during": 112.23988235,
+      "sd_during": 117.381222735,
+      "avg_pre": 125.96370588
+     },
+     "lift": 0.03471353852501613,
+     "ci": 0.18381406693508914,
+     "significant": false,
+     "preGap": -0.01635547267847659
+    },
+    {
+     "group": "Small business \u00b7 Midwest",
+     "exposed": {
+      "group": "Small business \u00b7 Midwest",
+      "arm": "exposed",
+      "customers": 547,
+      "avg_during": 115.34563071,
+      "sd_during": 129.439630837,
+      "avg_pre": 110.04244973
+     },
+     "control": {
+      "group": "Small business \u00b7 Midwest",
+      "arm": "control",
+      "customers": 168,
+      "avg_during": 107.42404762,
+      "sd_during": 128.740175297,
+      "avg_pre": 102.63791667
+     },
+     "lift": 0.07374124570339857,
+     "ci": 0.20745723303483002,
+     "significant": false,
+     "preGap": 0.07214227743736212
+    },
+    {
+     "group": "Small business \u00b7 West",
+     "exposed": {
+      "group": "Small business \u00b7 West",
+      "arm": "exposed",
+      "customers": 606,
+      "avg_during": 172.30262376,
+      "sd_during": 159.107247485,
+      "avg_pre": 124.16526403
+     },
+     "control": {
+      "group": "Small business \u00b7 West",
+      "arm": "control",
+      "customers": 201,
+      "avg_during": 133.34651741,
+      "sd_during": 131.276603783,
+      "avg_pre": 90.61348259
+     },
+     "lift": 0.29214191046491167,
+     "ci": 0.16597852219362258,
+     "significant": true,
+     "preGap": 0.37027361139856163
+    },
+    {
+     "group": "Everyday \u00b7 Northeast",
+     "exposed": {
+      "group": "Everyday \u00b7 Northeast",
+      "arm": "exposed",
+      "customers": 2364,
+      "avg_during": 67.95249154,
+      "sd_during": 84.034208226,
+      "avg_pre": 67.159522
+     },
+     "control": {
+      "group": "Everyday \u00b7 Northeast",
+      "arm": "control",
+      "customers": 832,
+      "avg_during": 68.4027524,
+      "sd_during": 80.623957164,
+      "avg_pre": 63.55825721
+     },
+     "lift": -0.006582496233002444,
+     "ci": 0.09416592539552264,
+     "significant": false,
+     "preGap": 0.05666084861485765
+    },
+    {
+     "group": "Everyday \u00b7 Southeast",
+     "exposed": {
+      "group": "Everyday \u00b7 Southeast",
+      "arm": "exposed",
+      "customers": 2270,
+      "avg_during": 68.55256388,
+      "sd_during": 82.860196627,
+      "avg_pre": 69.11014978
+     },
+     "control": {
+      "group": "Everyday \u00b7 Southeast",
+      "arm": "control",
+      "customers": 744,
+      "avg_during": 74.51850806,
+      "sd_during": 87.746626297,
+      "avg_pre": 72.81112903
+     },
+     "lift": -0.08005989834359561,
+     "ci": 0.09618599049044267,
+     "significant": false,
+     "preGap": -0.050829856634623916
+    },
+    {
+     "group": "Everyday \u00b7 Midwest",
+     "exposed": {
+      "group": "Everyday \u00b7 Midwest",
+      "arm": "exposed",
+      "customers": 1977,
+      "avg_during": 69.17291351,
+      "sd_during": 81.633658535,
+      "avg_pre": 65.64571067
+     },
+     "control": {
+      "group": "Everyday \u00b7 Midwest",
+      "arm": "control",
+      "customers": 659,
+      "avg_during": 67.70054628,
+      "sd_during": 79.576132805,
+      "avg_pre": 66.54423369
+     },
+     "lift": 0.021748232634792863,
+     "ci": 0.10430341089474593,
+     "significant": false,
+     "preGap": -0.013502642831320522
+    },
+    {
+     "group": "Everyday \u00b7 West",
+     "exposed": {
+      "group": "Everyday \u00b7 West",
+      "arm": "exposed",
+      "customers": 2329,
+      "avg_during": 106.87001717,
+      "sd_during": 102.939613692,
+      "avg_pre": 68.06588665
+     },
+     "control": {
+      "group": "Everyday \u00b7 West",
+      "arm": "control",
+      "customers": 720,
+      "avg_during": 72.51622222,
+      "sd_during": 89.353372231,
+      "avg_pre": 64.13922222
+     },
+     "lift": 0.47373944613078867,
+     "ci": 0.1068862968702382,
+     "significant": true,
+     "preGap": 0.06122095488672108
+    },
+    {
+     "group": "Student \u00b7 Northeast",
+     "exposed": {
+      "group": "Student \u00b7 Northeast",
+      "arm": "exposed",
+      "customers": 461,
+      "avg_during": 29.78642082,
+      "sd_during": 43.214233912,
+      "avg_pre": 27.72088937
+     },
+     "control": {
+      "group": "Student \u00b7 Northeast",
+      "arm": "control",
+      "customers": 149,
+      "avg_during": 25.18053691,
+      "sd_during": 43.526940024,
+      "avg_pre": 26.59040268
+     },
+     "lift": 0.1829144440590087,
+     "ci": 0.31872038200428987,
+     "significant": false,
+     "preGap": 0.04251483904191855
+    },
+    {
+     "group": "Student \u00b7 Southeast",
+     "exposed": {
+      "group": "Student \u00b7 Southeast",
+      "arm": "exposed",
+      "customers": 423,
+      "avg_during": 25.18479905,
+      "sd_during": 40.506001643,
+      "avg_pre": 25.20888889
+     },
+     "control": {
+      "group": "Student \u00b7 Southeast",
+      "arm": "control",
+      "customers": 158,
+      "avg_during": 31.19689873,
+      "sd_during": 43.389354809,
+      "avg_pre": 26.41632911
+     },
+     "lift": -0.19271465833937407,
+     "ci": 0.2496857979769981,
+     "significant": false,
+     "preGap": -0.04570810028040262
+    },
+    {
+     "group": "Student \u00b7 Midwest",
+     "exposed": {
+      "group": "Student \u00b7 Midwest",
+      "arm": "exposed",
+      "customers": 361,
+      "avg_during": 28.76578947,
+      "sd_during": 42.213629638,
+      "avg_pre": 26.69747922
+     },
+     "control": {
+      "group": "Student \u00b7 Midwest",
+      "arm": "control",
+      "customers": 142,
+      "avg_during": 26.5306338,
+      "sd_during": 39.750872353,
+      "avg_pre": 28.45640845
+     },
+     "lift": 0.08424810680549966,
+     "ci": 0.29609742525751565,
+     "significant": false,
+     "preGap": -0.06181135729375575
+    },
+    {
+     "group": "Student \u00b7 West",
+     "exposed": {
+      "group": "Student \u00b7 West",
+      "arm": "exposed",
+      "customers": 411,
+      "avg_during": 37.79004866,
+      "sd_during": 45.569039447,
+      "avg_pre": 26.1159854
+     },
+     "control": {
+      "group": "Student \u00b7 West",
+      "arm": "control",
+      "customers": 108,
+      "avg_during": 25.44055556,
+      "sd_during": 38.708742349,
+      "avg_pre": 23.69972222
+     },
+     "lift": 0.48542544878292726,
+     "ci": 0.3351666743440521,
+     "significant": true,
+     "preGap": 0.10195322787205208
+    }
+   ],
+   "suppressed": {
+    "customers": 575,
+    "groups": [
+     "Premier \u00b7 Midwest",
+     "Premier \u00b7 Northeast",
+     "Premier \u00b7 Southeast"
+    ]
+   },
+   "overall": {
+    "group": "All shared customers",
+    "exposed": {
+     "group": null,
+     "arm": "exposed",
+     "customers": 13557,
+     "avg_during": 97.21856384,
+     "sd_during": 136.878832117,
+     "avg_pre": 84.84664454
+    },
+    "control": {
+     "group": null,
+     "arm": "control",
+     "customers": 4443,
+     "avg_during": 88.44920999,
+     "sd_during": 132.36672345,
+     "avg_pre": 82.09318253
+    },
+    "lift": 0.09914564359581579,
+    "ci": 0.05113782316708391,
+    "significant": true,
+    "preGap": 0.03354069028806106
+   }
+  },
+  "QH-C02|region": {
+   "source": "live",
+   "latencyMs": 405,
+   "sql": "SELECT b.region AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
+   "campaign": {
+    "campaign_id": "QH-C02",
+    "campaign_name": "Patio Season",
+    "start_date": "2026-05-04",
+    "end_date": "2026-06-14",
+    "channel": "Email"
+   },
+   "campaigns": [
+    {
+     "campaign_id": "QH-C01",
+     "campaign_name": "Spring Home Refresh",
+     "start_date": "2026-03-02",
+     "end_date": "2026-04-12",
+     "channel": "Email and co-brand card offer"
+    },
+    {
+     "campaign_id": "QH-C02",
+     "campaign_name": "Patio Season",
+     "start_date": "2026-05-04",
+     "end_date": "2026-06-14",
+     "channel": "Email"
+    }
+   ],
+   "by": "region",
+   "groups": [
+    {
+     "group": "Northeast",
+     "exposed": {
+      "group": "Northeast",
+      "arm": "exposed",
+      "customers": 3640,
+      "avg_during": 87.01237088,
+      "sd_during": 125.580893001,
+      "avg_pre": 84.89452198
+     },
+     "control": {
+      "group": "Northeast",
+      "arm": "control",
+      "customers": 1174,
+      "avg_during": 83.40553663,
+      "sd_during": 123.876662504,
+      "avg_pre": 88.36942078
+     },
+     "lift": 0.04324454221786844,
+     "ci": 0.09803500245964876,
+     "significant": false,
+     "preGap": -0.039322412315578426
+    },
+    {
+     "group": "Southeast",
+     "exposed": {
+      "group": "Southeast",
+      "arm": "exposed",
+      "customers": 3458,
+      "avg_during": 90.28646617,
+      "sd_during": 128.375719484,
+      "avg_pre": 87.38769809
+     },
+     "control": {
+      "group": "Southeast",
+      "arm": "control",
+      "customers": 1117,
+      "avg_during": 86.71050134,
+      "sd_during": 125.192099989,
+      "avg_pre": 78.2305103
+     },
+     "lift": 0.041240273954573414,
+     "ci": 0.09800121577058674,
+     "significant": false,
+     "preGap": 0.11705391866784232
+    },
+    {
+     "group": "Midwest",
+     "exposed": {
+      "group": "Midwest",
+      "arm": "exposed",
+      "customers": 3007,
+      "avg_during": 92.99352843,
+      "sd_during": 133.259638977,
+      "avg_pre": 87.78707682
+     },
+     "control": {
+      "group": "Midwest",
+      "arm": "control",
+      "customers": 1021,
+      "avg_during": 83.85692458,
+      "sd_during": 115.849132704,
+      "avg_pre": 82.73133203
+     },
+     "lift": 0.10895467363918909,
+     "ci": 0.1020166782206179,
+     "significant": true,
+     "preGap": 0.06111039996511458
+    },
+    {
+     "group": "West",
+     "exposed": {
+      "group": "West",
+      "arm": "exposed",
+      "customers": 3468,
+      "avg_during": 90.47320358,
+      "sd_during": 128.699490416,
+      "avg_pre": 104.93261822
+     },
+     "control": {
+      "group": "West",
+      "arm": "control",
+      "customers": 1115,
+      "avg_during": 87.27566816,
+      "sd_during": 117.777822015,
+      "avg_pre": 106.95417937
+     },
+     "lift": 0.036637192099613136,
+     "ci": 0.09318412317319703,
+     "significant": false,
+     "preGap": -0.01890118891947712
+    }
+   ],
+   "suppressed": null,
+   "overall": {
+    "group": "All shared customers",
+    "exposed": {
+     "group": null,
+     "arm": "exposed",
+     "customers": 13573,
+     "avg_during": 90.05586385,
+     "sd_during": 128.82200278,
+     "avg_pre": 91.29041332
+    },
+    "control": {
+     "group": null,
+     "arm": "control",
+     "customers": 4427,
+     "avg_during": 85.31827874,
+     "sd_during": 120.855754289,
+     "avg_pre": 89.19172803
+    },
+    "lift": 0.05552837187957538,
+    "ci": 0.04885155187554937,
+    "significant": true,
+    "preGap": 0.02353004405626158
+   }
+  },
+  "QH-C02|segment": {
+   "source": "live",
+   "latencyMs": 407,
+   "sql": "SELECT b.segment AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
+   "campaign": {
+    "campaign_id": "QH-C02",
+    "campaign_name": "Patio Season",
+    "start_date": "2026-05-04",
+    "end_date": "2026-06-14",
+    "channel": "Email"
+   },
+   "campaigns": [
+    {
+     "campaign_id": "QH-C01",
+     "campaign_name": "Spring Home Refresh",
+     "start_date": "2026-03-02",
+     "end_date": "2026-04-12",
+     "channel": "Email and co-brand card offer"
+    },
+    {
+     "campaign_id": "QH-C02",
+     "campaign_name": "Patio Season",
+     "start_date": "2026-05-04",
+     "end_date": "2026-06-14",
+     "channel": "Email"
+    }
+   ],
+   "by": "segment",
+   "groups": [
+    {
+     "group": "Premier",
+     "exposed": {
+      "group": "Premier",
+      "arm": "exposed",
+      "customers": 555,
+      "avg_during": 395.01144144,
+      "sd_during": 274.337603338,
+      "avg_pre": 425.36446847
+     },
+     "control": {
+      "group": "Premier",
+      "arm": "control",
+      "customers": 167,
+      "avg_during": 366.80443114,
+      "sd_during": 272.406285501,
+      "avg_pre": 406.33874251
+     },
+     "lift": 0.07689931719836296,
+     "ci": 0.1286814784451698,
+     "significant": false,
+     "preGap": 0.04682232819463872
+    },
+    {
+     "group": "Small business",
+     "exposed": {
+      "group": "Small business",
+      "arm": "exposed",
+      "customers": 2356,
+      "avg_during": 124.82210951,
+      "sd_during": 134.638830322,
+      "avg_pre": 123.09508489
+     },
+     "control": {
+      "group": "Small business",
+      "arm": "control",
+      "customers": 762,
+      "avg_during": 117.9353937,
+      "sd_during": 129.356827382,
+      "avg_pre": 121.15505249
+     },
+     "lift": 0.05839396973158184,
+     "ci": 0.0905007295821042,
+     "significant": false,
+     "preGap": 0.016012806400790502
+    },
+    {
+     "group": "Everyday",
+     "exposed": {
+      "group": "Everyday",
+      "arm": "exposed",
+      "customers": 8968,
+      "avg_during": 71.65933653,
+      "sd_during": 83.986748857,
+      "avg_pre": 71.95899309
+     },
+     "control": {
+      "group": "Everyday",
+      "arm": "control",
+      "customers": 2927,
+      "avg_during": 69.70131192,
+      "sd_during": 80.370794627,
+      "avg_pre": 71.31675777
+     },
+     "lift": 0.028091646427650385,
+     "ci": 0.048651676232908836,
+     "significant": false,
+     "preGap": 0.00900539144069401
+    },
+    {
+     "group": "Student",
+     "exposed": {
+      "group": "Student",
+      "arm": "exposed",
+      "customers": 1656,
+      "avg_during": 28.24751208,
+      "sd_during": 40.310505678,
+      "avg_pre": 28.21867754
+     },
+     "control": {
+      "group": "Student",
+      "arm": "control",
+      "customers": 557,
+      "avg_during": 29.35854578,
+      "sd_during": 42.763192414,
+      "avg_pre": 29.35594255
+     },
+     "lift": -0.03784362169453481,
+     "ci": 0.13786305810687907,
+     "significant": false,
+     "preGap": -0.03874053807207767
+    }
+   ],
+   "suppressed": {
+    "customers": 52,
+    "groups": []
+   },
+   "overall": {
+    "group": "All shared customers",
+    "exposed": {
+     "group": null,
+     "arm": "exposed",
+     "customers": 13573,
+     "avg_during": 90.05586385,
+     "sd_during": 128.82200278,
+     "avg_pre": 91.29041332
+    },
+    "control": {
+     "group": null,
+     "arm": "control",
+     "customers": 4427,
+     "avg_during": 85.31827874,
+     "sd_during": 120.855754289,
+     "avg_pre": 89.19172803
+    },
+    "lift": 0.05552837187957538,
+    "ci": 0.04885155187554937,
+    "significant": true,
+    "preGap": 0.02353004405626158
+   }
+  },
+  "QH-C02|segment_region": {
+   "source": "live",
+   "latencyMs": 444,
+   "sql": "SELECT b.segment || ' \u00b7 ' || b.region AS grp, r.arm, COUNT(*) AS customers,\n       AVG(r.sales_during) AS avg_during, STDDEV(r.sales_during) AS sd_during, AVG(r.sales_pre) AS avg_pre\nFROM BANK.SHARED_CARDHOLDERS_V b\nJOIN PARTNER.SHARED_CAMPAIGN_RESULTS_V r ON r.match_key = b.match_key\nWHERE r.campaign_id = ?\nGROUP BY grp, r.arm",
+   "campaign": {
+    "campaign_id": "QH-C02",
+    "campaign_name": "Patio Season",
+    "start_date": "2026-05-04",
+    "end_date": "2026-06-14",
+    "channel": "Email"
+   },
+   "campaigns": [
+    {
+     "campaign_id": "QH-C01",
+     "campaign_name": "Spring Home Refresh",
+     "start_date": "2026-03-02",
+     "end_date": "2026-04-12",
+     "channel": "Email and co-brand card offer"
+    },
+    {
+     "campaign_id": "QH-C02",
+     "campaign_name": "Patio Season",
+     "start_date": "2026-05-04",
+     "end_date": "2026-06-14",
+     "channel": "Email"
+    }
+   ],
+   "by": "segment_region",
+   "groups": [
+    {
+     "group": "Small business \u00b7 Northeast",
+     "exposed": {
+      "group": "Small business \u00b7 Northeast",
+      "arm": "exposed",
+      "customers": 639,
+      "avg_during": 122.28328638,
+      "sd_during": 135.178425571,
+      "avg_pre": 115.31502347
+     },
+     "control": {
+      "group": "Small business \u00b7 Northeast",
+      "arm": "control",
+      "customers": 183,
+      "avg_during": 107.34131148,
+      "sd_during": 116.59416733,
+      "avg_pre": 120.78240437
+     },
+     "lift": 0.13920059941492346,
+     "ci": 0.18520746105648317,
+     "significant": false,
+     "preGap": -0.0452663691248556
+    },
+    {
+     "group": "Small business \u00b7 Southeast",
+     "exposed": {
+      "group": "Small business \u00b7 Southeast",
+      "arm": "exposed",
+      "customers": 608,
+      "avg_during": 124.79036184,
+      "sd_during": 133.759510725,
+      "avg_pre": 121.813125
+     },
+     "control": {
+      "group": "Small business \u00b7 Southeast",
+      "arm": "control",
+      "customers": 166,
+      "avg_during": 138.13831325,
+      "sd_during": 135.849096809,
+      "avg_pre": 103.70506024
+     },
+     "lift": -0.09662743880362246,
+     "ci": 0.16824298691469905,
+     "significant": false,
+     "preGap": 0.1746111975451663
+    },
+    {
+     "group": "Small business \u00b7 Midwest",
+     "exposed": {
+      "group": "Small business \u00b7 Midwest",
+      "arm": "exposed",
+      "customers": 529,
+      "avg_during": 128.61128544,
+      "sd_during": 132.243853289,
+      "avg_pre": 114.66136106
+     },
+     "control": {
+      "group": "Small business \u00b7 Midwest",
+      "arm": "control",
+      "customers": 186,
+      "avg_during": 126.14607527,
+      "sd_during": 133.923452485,
+      "avg_pre": 118.04290323
+     },
+     "lift": 0.01954250391638035,
+     "ci": 0.17680521663405496,
+     "significant": false,
+     "preGap": -0.028646721467119773
+    },
+    {
+     "group": "Small business \u00b7 West",
+     "exposed": {
+      "group": "Small business \u00b7 West",
+      "arm": "exposed",
+      "customers": 580,
+      "avg_during": 124.19648276,
+      "sd_during": 137.370978873,
+      "avg_pre": 140.70255172
+     },
+     "control": {
+      "group": "Small business \u00b7 West",
+      "arm": "control",
+      "customers": 227,
+      "avg_during": 104.97436123,
+      "sd_during": 128.94585308,
+      "avg_pre": 136.76629956
+     },
+     "lift": 0.18311253628763802,
+     "ci": 0.1920348771221504,
+     "significant": false,
+     "preGap": 0.028780863214575403
+    },
+    {
+     "group": "Everyday \u00b7 Northeast",
+     "exposed": {
+      "group": "Everyday \u00b7 Northeast",
+      "arm": "exposed",
+      "customers": 2419,
+      "avg_during": 71.09144688,
+      "sd_during": 84.825960363,
+      "avg_pre": 69.11524597
+     },
+     "control": {
+      "group": "Everyday \u00b7 Northeast",
+      "arm": "control",
+      "customers": 777,
+      "avg_during": 68.57625483,
+      "sd_during": 81.387829601,
+      "avg_pre": 69.57471042
+     },
+     "lift": 0.036677302606203055,
+     "ci": 0.09692238539249076,
+     "significant": false,
+     "preGap": -0.00660390028541058
+    },
+    {
+     "group": "Everyday \u00b7 Southeast",
+     "exposed": {
+      "group": "Everyday \u00b7 Southeast",
+      "arm": "exposed",
+      "customers": 2252,
+      "avg_during": 71.43773979,
+      "sd_during": 83.306570075,
+      "avg_pre": 66.56791741
+     },
+     "control": {
+      "group": "Everyday \u00b7 Southeast",
+      "arm": "control",
+      "customers": 762,
+      "avg_during": 69.02405512,
+      "sd_during": 76.520231619,
+      "avg_pre": 66.85077428
+     },
+     "lift": 0.034968746269742335,
+     "ci": 0.09317091333144462,
+     "significant": false,
+     "preGap": -0.004231168195827695
+    },
+    {
+     "group": "Everyday \u00b7 Midwest",
+     "exposed": {
+      "group": "Everyday \u00b7 Midwest",
+      "arm": "exposed",
+      "customers": 1965,
+      "avg_during": 72.36606616,
+      "sd_during": 83.97922752,
+      "avg_pre": 68.66608651
+     },
+     "control": {
+      "group": "Everyday \u00b7 Midwest",
+      "arm": "control",
+      "customers": 671,
+      "avg_during": 69.51749627,
+      "sd_during": 83.241176957,
+      "avg_pre": 65.29125186
+     },
+     "lift": 0.04097630154769094,
+     "ci": 0.10517502764098441,
+     "significant": false,
+     "preGap": 0.051688925451091716
+    },
+    {
+     "group": "Everyday \u00b7 West",
+     "exposed": {
+      "group": "Everyday \u00b7 West",
+      "arm": "exposed",
+      "customers": 2332,
+      "avg_during": 71.86689966,
+      "sd_during": 83.821222679,
+      "avg_pre": 82.88964837
+     },
+     "control": {
+      "group": "Everyday \u00b7 West",
+      "arm": "control",
+      "customers": 717,
+      "avg_during": 71.81230126,
+      "sd_during": 80.650500074,
+      "avg_pre": 83.58979079
+     },
+     "lift": 0.000760293139782986,
+     "ci": 0.09488008633781822,
+     "significant": false,
+     "preGap": -0.008375932196779123
+    },
+    {
+     "group": "Student \u00b7 Northeast",
+     "exposed": {
+      "group": "Student \u00b7 Northeast",
+      "arm": "exposed",
+      "customers": 446,
+      "avg_during": 29.22450673,
+      "sd_during": 41.041609022,
+      "avg_pre": 28.72230942
+     },
+     "control": {
+      "group": "Student \u00b7 Northeast",
+      "arm": "control",
+      "customers": 164,
+      "avg_during": 31.35640244,
+      "sd_during": 45.150488898,
+      "avg_pre": 26.05286585
+     },
+     "lift": -0.06798916789256515,
+     "ci": 0.25164083265311205,
+     "significant": false,
+     "preGap": 0.10246256919946473
+    },
+    {
+     "group": "Student \u00b7 Southeast",
+     "exposed": {
+      "group": "Student \u00b7 Southeast",
+      "arm": "exposed",
+      "customers": 438,
+      "avg_during": 29.62098174,
+      "sd_during": 44.337579788,
+      "avg_pre": 24.25591324
+     },
+     "control": {
+      "group": "Student \u00b7 Southeast",
+      "arm": "control",
+      "customers": 143,
+      "avg_during": 28.03853147,
+      "sd_during": 40.222117925,
+      "avg_pre": 27.60300699
+     },
+     "lift": 0.05643841481830658,
+     "ci": 0.27787613757747753,
+     "significant": false,
+     "preGap": -0.12125830172098939
+    },
+    {
+     "group": "Student \u00b7 Midwest",
+     "exposed": {
+      "group": "Student \u00b7 Midwest",
+      "arm": "exposed",
+      "customers": 374,
+      "avg_during": 26.44173797,
+      "sd_during": 37.261883822,
+      "avg_pre": 28.48764706
+     },
+     "control": {
+      "group": "Student \u00b7 Midwest",
+      "arm": "control",
+      "customers": 129,
+      "avg_during": 28.71767442,
+      "sd_during": 43.59051937,
+      "avg_pre": 30.37310078
+     },
+     "lift": -0.07925211549912137,
+     "ci": 0.2930977650975055,
+     "significant": false,
+     "preGap": -0.06207643182883482
+    },
+    {
+     "group": "Student \u00b7 West",
+     "exposed": {
+      "group": "Student \u00b7 West",
+      "arm": "exposed",
+      "customers": 398,
+      "avg_during": 27.33806533,
+      "sd_during": 37.55603265,
+      "avg_pre": 31.76258794
+     },
+     "control": {
+      "group": "Student \u00b7 West",
+      "arm": "control",
+      "customers": 121,
+      "avg_during": 28.89396694,
+      "sd_during": 41.886296953,
+      "avg_pre": 34.82008264
+     },
+     "lift": -0.05384866720554227,
+     "ci": 0.28814415290016193,
+     "significant": false,
+     "preGap": -0.08780837000334019
+    }
+   ],
+   "suppressed": {
+    "customers": 774,
+    "groups": [
+     "Premier \u00b7 Midwest",
+     "Premier \u00b7 Northeast",
+     "Premier \u00b7 Southeast",
+     "Premier \u00b7 West"
+    ]
+   },
+   "overall": {
+    "group": "All shared customers",
+    "exposed": {
+     "group": null,
+     "arm": "exposed",
+     "customers": 13573,
+     "avg_during": 90.05586385,
+     "sd_during": 128.82200278,
+     "avg_pre": 91.29041332
+    },
+    "control": {
+     "group": null,
+     "arm": "control",
+     "customers": 4427,
+     "avg_during": 85.31827874,
+     "sd_during": 120.855754289,
+     "avg_pre": 89.19172803
+    },
+    "lift": 0.05552837187957538,
+    "ci": 0.04885155187554937,
+    "significant": true,
+    "preGap": 0.02353004405626158
+   }
+  }
+ },
+ "explain": {
+  "QH-C01": {
+   "source": "live",
+   "latencyMs": 5782,
+   "model": "claude-sonnet-4-5",
+   "text": "**Campaign lift and concentration:**\nThe Spring Home Refresh campaign delivered a significant overall lift of +9.9% (95% interval \u00b15.1%) across all shared customers, with exposed customers averaging $97 versus control at $88. Lift concentrated in two areas: the West region showed +32.9% lift (\u00b110.1%, significant), where exposed customers averaged $131 compared to control at $98, and the Small business segment posted +14.5% lift (\u00b19.1%, significant) at $132 versus $115. The Everyday segment also showed significant lift at +10.9% (\u00b15.0%).\n\n**Non-significant results and pre-period comparison:**\nNortheast (+3.9%, \u00b110.2%), Southeast (\u22126.8%, \u00b19.7%), Midwest (+4.9%, \u00b110.7%), Premier (+2.9%, \u00b111.2%), and Student (+11.3%, \u00b114.8%) results were not significant. The overall pre-period gap of +3.4% suggests exposed and control groups differed before campaign launch, with the West showing the largest pre-existing gap at +8.0% and Premier at +7.1%.\n\n**Next step:**\nInvestigate why the West region dramatically outperformed while Southeast saw negative lift, and explore replicating Small business and Everyday tactics.",
+   "figures": [
+    {
+     "figure": "+9.9%",
+     "found": true
+    },
+    {
+     "figure": "95%",
+     "found": true
+    },
+    {
+     "figure": "5.1%",
+     "found": true
+    },
+    {
+     "figure": "$97",
+     "found": true
+    },
+    {
+     "figure": "$88",
+     "found": true
+    },
+    {
+     "figure": "+32.9%",
+     "found": true
+    },
+    {
+     "figure": "10.1%",
+     "found": true
+    },
+    {
+     "figure": "$131",
+     "found": true
+    },
+    {
+     "figure": "$98,",
+     "found": false
+    },
+    {
+     "figure": "+14.5%",
+     "found": true
+    },
+    {
+     "figure": "9.1%",
+     "found": true
+    },
+    {
+     "figure": "$132",
+     "found": true
+    },
+    {
+     "figure": "$115",
+     "found": true
+    },
+    {
+     "figure": "+10.9%",
+     "found": true
+    },
+    {
+     "figure": "5.0%",
+     "found": true
+    },
+    {
+     "figure": "+3.9%",
+     "found": true
+    },
+    {
+     "figure": "10.2%",
+     "found": true
+    },
+    {
+     "figure": "\u22126.8%",
+     "found": true
+    },
+    {
+     "figure": "9.7%",
+     "found": true
+    },
+    {
+     "figure": "+4.9%",
+     "found": true
+    },
+    {
+     "figure": "10.7%",
+     "found": true
+    },
+    {
+     "figure": "+2.9%",
+     "found": true
+    },
+    {
+     "figure": "11.2%",
+     "found": true
+    },
+    {
+     "figure": "+11.3%",
+     "found": true
+    },
+    {
+     "figure": "14.8%",
+     "found": true
+    },
+    {
+     "figure": "+3.4%",
+     "found": true
+    },
+    {
+     "figure": "+8.0%",
+     "found": true
+    },
+    {
+     "figure": "+7.1%",
+     "found": true
+    }
+   ]
+  },
+  "QH-C02": {
+   "source": "live",
+   "latencyMs": 5224,
+   "model": "claude-sonnet-4-5",
+   "text": "**Campaign Lift and Concentration**\n\nThe Patio Season email campaign drove a significant overall lift of +5.6% (95% interval \u00b14.9%) across all shared customers, with exposed customers averaging $90 versus control averaging $85. The lift concentrated in the Midwest region, which showed +10.9% (95% interval \u00b110.2%, significant) with exposed customers averaging $93 versus control averaging $84.\n\n**Non-Significant Results and Pre-Period Context**\n\nNortheast (+4.3%, \u00b19.8%), Southeast (+4.1%, \u00b19.8%), and West (+3.7%, \u00b19.3%) regional lifts were not significant. All customer segments\u2014Premier (+7.7%, \u00b112.9%), Small business (+5.8%, \u00b19.1%), Everyday (+2.8%, \u00b14.9%), and Student (\u22123.8%, \u00b113.8%)\u2014also showed non-significant results. The pre-period gap of +2.4% overall suggests exposed customers already spent slightly more before the campaign.\n\n**Recommended Next Step**\n\nThe campaign team should explore why the Midwest's significant +10.9% lift outperformed other regions and test adapted creative or targeting strategies in Northeast, Southeast, and West markets.",
+   "figures": [
+    {
+     "figure": "+5.6%",
+     "found": true
+    },
+    {
+     "figure": "95%",
+     "found": true
+    },
+    {
+     "figure": "4.9%",
+     "found": true
+    },
+    {
+     "figure": "$90",
+     "found": true
+    },
+    {
+     "figure": "$85",
+     "found": true
+    },
+    {
+     "figure": "+10.9%",
+     "found": true
+    },
+    {
+     "figure": "10.2%",
+     "found": true
+    },
+    {
+     "figure": "$93",
+     "found": true
+    },
+    {
+     "figure": "$84",
+     "found": true
+    },
+    {
+     "figure": "+4.3%",
+     "found": true
+    },
+    {
+     "figure": "9.8%",
+     "found": true
+    },
+    {
+     "figure": "+4.1%",
+     "found": true
+    },
+    {
+     "figure": "+3.7%",
+     "found": true
+    },
+    {
+     "figure": "9.3%",
+     "found": true
+    },
+    {
+     "figure": "+7.7%",
+     "found": true
+    },
+    {
+     "figure": "12.9%",
+     "found": true
+    },
+    {
+     "figure": "+5.8%",
+     "found": true
+    },
+    {
+     "figure": "9.1%",
+     "found": true
+    },
+    {
+     "figure": "+2.8%",
+     "found": true
+    },
+    {
+     "figure": "\u22123.8%",
+     "found": true
+    },
+    {
+     "figure": "13.8%",
+     "found": true
+    },
+    {
+     "figure": "+2.4%",
+     "found": true
+    }
+   ]
+  }
+ },
+ "exportCounts": {
+  "Everyday|": 11895,
+  "Everyday|Midwest": 2636,
+  "Everyday|Northeast": 3196,
+  "Everyday|Southeast": 3014,
+  "Everyday|West": 3049,
+  "Premier|": 722,
+  "Premier|Midwest": 160,
+  "Premier|Northeast": 173,
+  "Premier|Southeast": 190,
+  "Premier|West": 199,
+  "Private client|": 52,
+  "Private client|Midwest": 14,
+  "Private client|Northeast": 13,
+  "Private client|Southeast": 16,
+  "Private client|West": 9,
+  "Small business|": 3118,
+  "Small business|Midwest": 715,
+  "Small business|Northeast": 822,
+  "Small business|Southeast": 774,
+  "Small business|West": 807,
+  "Student|": 2213,
+  "Student|Midwest": 503,
+  "Student|Northeast": 610,
+  "Student|Southeast": 581,
+  "Student|West": 519
+ }
+}

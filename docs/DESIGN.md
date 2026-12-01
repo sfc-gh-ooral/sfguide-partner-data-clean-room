@@ -1,0 +1,36 @@
+# Design notes
+
+**Idea: two parties, one room.** Every screen keeps the two sides visibly apart. The bank's data is always indigo, the partner's always terracotta, and anything that only exists inside the room (joined aggregates, approvals, the audit trail) is graphite. A reader can tell whose data a number came from by its color before reading a label.
+
+## Palette
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bank` | `#33449A` | `#9AA8F0` | Orlenby Bank data, bank actions |
+| `--partner` | `#A84B23` | `#F0A27C` | Quillmere Home data, partner actions |
+| `--room` | `#2A2F36` | `#E6E8EC` | The room: joined results, header band |
+| `--suppressed` | hatched `#8A8F98` | hatched `#6D727B` | Groups below the minimum size |
+| `--lift` | `#1F7A55` | `#5BD3A0` | Positive lift, approved |
+| `--block` | `#B3261E` | `#FF8A80` | Blocked queries and exports |
+| `--ai` | `#6B4FB3` | `#B9A6F2` | AI explanation panel |
+
+Paper is a cool off-white (`#F4F5F7`), cards are white with a 1 px rule. Contrast for every text token is checked against its background with `scripts/check-contrast.mjs` (WCAG AA).
+
+## Type
+
+Sora for headings and UI, DM Mono for keys, query text and figures in tables. Both are OFL fonts served by `next/font` (and copied to `docs/fonts/` for the landing page); no CDN at runtime.
+
+## Layout
+
+- A graphite header band with the wordmark, a "room seal" showing the two parties joined by the minimum group size, and the Sample/Live switch.
+- A numbered step rail (1 Setup, 2 Overlap, 3 Lift, 4 Activation) on the left at desktop, a horizontal scroller under the header on phones.
+- Screens open with KPI tiles, then a split view where it helps (bank card left, partner card right, the room's result below).
+- Suppressed groups are drawn, not hidden: a hatched cell that says "below 50" so readers see the policy working.
+
+## Motion
+
+Short fades on screen change (backwards fill only, so dialogs are never trapped under a transformed parent), staged progress for every query and AI call, and a stamp animation when an approval lands. Respects `prefers-reduced-motion`.
+
+## What it avoids from other packs
+
+No exam-folder tabs, no serif display type, no slate-and-copper palette, no full-width top tab bar. The two-party color coding is unique to this pack.
