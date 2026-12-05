@@ -34,3 +34,11 @@ Short fades on screen change (backwards fill only, so dialogs are never trapped 
 ## What it avoids from other packs
 
 No exam-folder tabs, no serif display type, no slate-and-copper palette, no full-width top tab bar. The two-party color coding is unique to this pack.
+
+## Phones and accessibility
+
+- Checked at 390x844 and 1440x900. The page never scrolls sideways; only the step rail and SQL blocks scroll inside themselves.
+- Tables whose numbers matter stack below `md`: the overlap grid becomes one block per segment with every region shown, and "Arms side by side" becomes one row block per group with lift, both arms and the pre gap. The full tables return at `md` and up.
+- Every dialog uses `useDialogKeys(open, close)` from `lib/use-dialog-keys.ts`: Escape closes it, focus moves into it, and focus returns to the control that opened it. Dialogs cap at the viewport height and scroll inside.
+- Everything clickable is a real `button`, `a` or form control, so it works from the keyboard. Hover titles only repeat text that is also visible on the page.
+- No text under 11 px. `--muted` is `#5C636E` in light mode so it passes WCAG AA on the soft party tints as well as on paper and cards; pending progress steps use `--muted` rather than reduced opacity.

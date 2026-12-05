@@ -3,7 +3,7 @@
 @layer base {
   :root {
     --paper: #F4F5F7; --sheet: #FFFFFF; --sheet-2: #EEF0F3; --rule: #DDE0E6; --rule-strong: #B9BEC7;
-    --ink: #1C2026; --ink-2: #4A515C; --muted: #646B76;
+    --ink: #1C2026; --ink-2: #4A515C; --muted: #5C636E;
     --room: #2A2F36; --on-room: #F3F4F6; --on-room-2: #C3C8D0;
     --bank: #33449A; --bank-soft: #E6E9F8; --partner: #A84B23; --partner-soft: #F8E9E1;
     --lift: #1F7A55; --lift-soft: #E1F2EA; --block: #B3261E; --block-soft: #FBE7E5; --warn: #8A5A00; --warn-soft: #FBF0D9;
