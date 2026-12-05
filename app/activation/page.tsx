@@ -25,7 +25,7 @@ function Stamp({ r, party }: { r: SegmentRequest; party: Party }) {
       </span>
       <span className="text-[12px] leading-tight min-w-0">
         <span className="block font-semibold" style={{ color }}>{PARTY_NAME[party]}</span>
-        <span className="block muted truncate">{a ? `${a.decision} ${a.decided_at.slice(0, 16)}` : 'Waiting'}</span>
+        <span className="block muted">{a ? `${a.decision} ${a.decided_at.slice(0, 16)}` : 'Waiting'}</span>
       </span>
     </div>
   );

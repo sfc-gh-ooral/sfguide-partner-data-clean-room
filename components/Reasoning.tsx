@@ -29,7 +29,7 @@ export function Reasoning({ kind, steps, title = 'Running in the room' }: { kind
         {steps.map((s, i) => {
           const state = i < step ? 'done' : i === step ? 'active' : 'todo';
           return (
-            <li key={s} className="flex items-center gap-2.5 text-[13px] transition-opacity" style={{ opacity: state === 'todo' ? 0.45 : 1 }}>
+            <li key={s} className="flex items-center gap-2.5 text-[13px] transition-opacity" style={state === 'todo' ? { color: 'var(--muted)' } : undefined}>
               {state === 'done' ? <Check className="w-4 h-4 shrink-0" style={{ color: 'var(--lift)' }} aria-hidden />
                 : state === 'active' ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" style={{ color }} aria-hidden />
                 : <span className="w-4 h-4 shrink-0 rounded-full border" style={{ borderColor: 'var(--rule-strong)' }} aria-hidden />}

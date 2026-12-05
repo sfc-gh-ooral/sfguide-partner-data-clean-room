@@ -6,6 +6,7 @@ import { Database, FlaskConical, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { HOSTED_EXAMPLE } from '@/lib/hosted';
 import { type Mode, preferSample, setPreferredMode } from '@/lib/mode';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 
 const REPO = 'https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room';
 
@@ -13,6 +14,7 @@ export function ModeChip({ onMode }: { onMode?: (m: Mode) => void } = {}) {
   const [configured, setConfigured] = useState<boolean>();
   const [mode, setMode] = useState<Mode>();
   const [help, setHelp] = useState(false);
+  useDialogKeys(help, () => setHelp(false));
 
   useEffect(() => {
     const done = (c: boolean) => { const m: Mode = c && !preferSample() ? 'live' : 'sample'; setConfigured(c); setMode(m); onMode?.(m); };
@@ -47,7 +49,7 @@ export function ModeChip({ onMode }: { onMode?: (m: Mode) => void } = {}) {
 
       {help && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setHelp(false)}>
-          <div role="dialog" style={{ color: 'var(--ink)' }} aria-modal="true" aria-labelledby="live-help-title" className="card fade-up max-w-lg w-full p-5"
+          <div role="dialog" style={{ color: 'var(--ink)' }} aria-modal="true" aria-labelledby="live-help-title" className="card fade-up max-w-lg w-full p-5 max-h-[calc(100dvh-2rem)] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-3">
               <h2 id="live-help-title" className="text-base font-semibold">Connect Snowflake to use Live mode</h2>
