@@ -127,7 +127,23 @@ export default function LiftPage() {
             </section>
             <section className="card card-pad min-w-0">
               <h2 className="h2 mb-2">Arms side by side</h2>
-              <div className="overflow-x-auto relative">
+              {/* Phones: one row block per group so lift and both arms stay on screen. */}
+              <ul className="md:hidden">
+                {l.groups.map((g) => (
+                  <li key={g.group} className="py-2.5 border-b last:border-0" style={{ borderColor: 'var(--rule)' }}>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-[13px] font-semibold min-w-0">{g.group}</span>
+                      <span className="num font-semibold shrink-0" style={{ color: g.significant ? 'var(--lift)' : 'var(--muted)' }}>{pct(g.lift)}</span>
+                    </div>
+                    <dl className="grid grid-cols-3 gap-2 mt-1 text-[12px]">
+                      <div><dt className="text-[11px] muted">Exposed</dt><dd className="mono">{money(g.exposed.avg_during)} <span className="muted">n {fmt(g.exposed.customers)}</span></dd></div>
+                      <div><dt className="text-[11px] muted">Control</dt><dd className="mono">{money(g.control.avg_during)} <span className="muted">n {fmt(g.control.customers)}</span></dd></div>
+                      <div><dt className="text-[11px] muted">Pre gap</dt><dd className="mono text-2">{pct(g.preGap)}</dd></div>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden md:block overflow-x-auto relative">
                 <table className="table min-w-[440px]">
                   <thead><tr><th>Group</th><th className="!text-right">Exposed</th><th className="!text-right">Control</th><th className="!text-right">Lift</th><th className="!text-right" title="Exposed vs control before the campaign">Pre gap</th></tr></thead>
                   <tbody>

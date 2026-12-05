@@ -29,8 +29,30 @@ function bySegment(o: Overlap) {
 
 function Grid({ o }: { o: Overlap }) {
   const max = Math.max(...o.cells.map((c) => c.avg_home_garden));
+  const shade = (avg: number) => `color-mix(in srgb, var(--partner) ${Math.round((0.08 + 0.42 * (avg / max)) * 100)}%, transparent)`;
   return (
-    <div className="overflow-x-auto relative">
+    <>
+    {/* Phones: one block per segment so every region's count is on screen without sideways scrolling. */}
+    <div className="md:hidden space-y-3">
+      {o.segments.map((seg) => (
+        <div key={seg}>
+          <div className="font-semibold text-[13px] mb-1.5" style={{ color: 'var(--bank)' }}>{seg}</div>
+          <dl className="grid grid-cols-2 gap-1.5">
+            {o.regions.map((reg) => {
+              const c = o.cells.find((x) => x.segment === seg && x.region === reg);
+              return (
+                <div key={reg} className={`rounded-md px-2.5 py-1.5 ${c ? '' : 'hatch'}`} style={c ? { background: shade(c.avg_home_garden) } : { border: '1px solid var(--rule)' }}>
+                  <dt className="text-[11px] text-2">{reg}</dt>
+                  {c ? <dd><span className="mono font-medium">{fmt(c.customers)}</span> <span className="text-[11px] text-2">{money(c.avg_home_garden)} H&amp;G</span></dd>
+                    : <dd className="text-[11.5px] font-semibold muted">below {MIN_GROUP}, merged</dd>}
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+      ))}
+    </div>
+    <div className="hidden md:block overflow-x-auto relative">
       <table className="table min-w-[640px]">
         <thead><tr><th>Bank segment</th>{o.regions.map((r) => <th key={r} className="!text-right">{r}</th>)}</tr></thead>
         <tbody>
@@ -44,9 +66,8 @@ function Grid({ o }: { o: Overlap }) {
                     <span className="text-[11.5px] font-semibold muted">below {MIN_GROUP}</span>
                   </td>
                 );
-                const a = 0.08 + 0.42 * (c.avg_home_garden / max);
                 return (
-                  <td key={reg} className="text-right" style={{ background: `color-mix(in srgb, var(--partner) ${Math.round(a * 100)}%, transparent)` }}>
+                  <td key={reg} className="text-right" style={{ background: shade(c.avg_home_garden) }}>
                     <div className="mono font-medium">{fmt(c.customers)}</div>
                     <div className="text-[11px] text-2">{money(c.avg_home_garden)} H&amp;G</div>
                   </td>
@@ -57,6 +78,7 @@ function Grid({ o }: { o: Overlap }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
